@@ -173,7 +173,7 @@ h2{font-size:22px;margin:22px 0 6px}
 .ch.mt{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}
 </style>
 <section id="p4" hidden>
-<p class="tip">撮り方：正面から・カメラは目の高さ・顔を動かさずに。5秒くらいで「真顔 → ゆっくり笑顔 → 真顔」の順に表情を動かします。「カメラで撮る」なら画面の案内に合わせるだけで撮れます。</p>
+<p class="tip">撮り方：正面から・カメラは目の高さ・顔を動かさずに。5秒くらいで「真顔 → ゆっくり笑顔 → 真顔」の順に表情を動かします。「カメラで撮る」なら、位置を合わせて「録画」を押すと、画面の案内つきで5秒録画します。</p>
 <div class="picks">
 <label class="pick" id="l9">表情の動画<small>5秒くらい・真顔→ゆっくり笑顔→真顔</small><input type="file" accept="video/*" id="f9"></label>
 </div>
@@ -929,7 +929,7 @@ function ghostInfo(S){
 async function openCam(S){
  cam.S=S;cam.okSince=0;cam.busy=false;cam.model=null;cam.lum=null;cam.bbox=null;
  $('#cam').hidden=false;document.body.style.overflow='hidden';$('#camt').textContent=S.title+'を撮る';
- setMsg('カメラを準備しています…');setProg(0);setChecks([]);$('#camgo').disabled=true;cam.rec=null;$('#camgo').textContent=S.kind==='motion'?'今すぐ録画':'今すぐ撮る';
+ setMsg('カメラを準備しています…');setProg(0);setChecks([]);$('#camgo').disabled=true;cam.rec=null;$('#camgo').textContent=S.kind==='motion'?'録画':'今すぐ撮る';
  ghostInfo(S);
  try{if(!await startStream())return}catch(e){setMsg(camErr(e),'err');return}
  setMsg('AIを準備しています…（初回は少し時間がかかります）');
@@ -1061,7 +1061,8 @@ function loop(){
   if(cam.n++%3===0)try{sampleLum()}catch(e){}
   const res=cam.S.mode==='face'?checkFace(r):checkBody(r);
   drawCam(res);setChecks(res.checks);
-  if(res.ok){if(!cam.okSince)cam.okSince=ts;const p=(ts-cam.okSince)/GUIDE.HOLD_MS;setProg(p);setMsg(cam.S.kind==='motion'?'そのまま…録画を始めます':'そのまま動かないでください','ok');if(p>=1)(cam.S.kind==='motion'?startRec():shoot())}
+  if(cam.S.kind==='motion'){cam.okSince=0;setProg(0);setMsg(res.ok?'準備OK！「録画」を押すと録画が始まります':res.msg,res.ok?'ok':'');return} // 表情の動きは「録画」ボタンで開始
+  if(res.ok){if(!cam.okSince)cam.okSince=ts;const p=(ts-cam.okSince)/GUIDE.HOLD_MS;setProg(p);setMsg('そのまま動かないでください','ok');if(p>=1)shoot()}
   else{cam.okSince=0;setProg(0);setMsg(res.msg)}
  };
  cam.raf=requestAnimationFrame(tick);
