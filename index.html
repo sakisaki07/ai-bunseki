@@ -23,9 +23,10 @@ header p{margin:10px 0 0;opacity:.9;font-size:15px}
 main{padding:18px 16px 60px}
 #status{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
 #status.err{background:#fde2e2;color:#8a1010}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:14px}
 .tabs button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--ac);color:#fff}
+@media (min-width:560px){.tabs{grid-template-columns:repeat(4,1fr)}}
 .opts{display:grid;gap:10px;margin-bottom:14px}
 .opts input[type=text]{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}.chk input{width:20px;height:20px;accent-color:var(--ac)}
@@ -39,7 +40,7 @@ main{padding:18px 16px 60px}
 </style>
 <main>
 <p id="status">AIを読み込んでいます…（初回は数十秒かかることがあります）</p>
-<div class="tabs"><button id="t1" class="on">顔の分析</button><button id="t2">顔の前後比較</button><button id="t3">からだ</button></div>
+<div class="tabs"><button id="t1" class="on">顔の分析</button><button id="t2">顔の前後比較</button><button id="t3">からだ</button><button id="t4">表情の動き</button></div>
 <div class="opts">
 <input type="text" id="nm" placeholder="お名前（レポート用・任意）" aria-label="お名前">
 <label class="chk"><input type="checkbox" id="flip">自撮りで左右が反転している写真</label>
@@ -167,6 +168,49 @@ h2{font-size:22px;margin:22px 0 6px}
 </div>
 </div>
 </section>
+<style>
+.score .big small{font-size:22px;margin-left:2px}
+.ch.mt{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}
+</style>
+<section id="p4" hidden>
+<p class="tip">撮り方：正面から・カメラは目の高さ・顔を動かさずに。5秒くらいで「真顔 → ゆっくり笑顔 → 真顔」の順に表情を動かします。「カメラで撮る」なら画面の案内に合わせるだけで撮れます。</p>
+<div class="picks">
+<label class="pick" id="l9">表情の動画<small>5秒くらい・真顔→ゆっくり笑顔→真顔</small><input type="file" accept="video/*" id="f9"></label>
+</div>
+<div class="res" id="r5" hidden>
+<div class="score"><div><p>動きの量</p><div class="big" id="mv1">--</div></div><div><p>左右差</p><div class="big" id="mv2">--</div></div><p>口角の上がり量の左右平均と、左右の差です（目と目の距離を100%）</p></div>
+<div id="w5"></div>
+<h2>口角の動き</h2>
+<figure><canvas id="mch"></canvas><figcaption>口角が真顔からどれだけ上がったかを時間で見ています。丸は最大の80%に届いた時点です</figcaption></figure>
+<div class="cvs" id="c5"></div>
+<h2>左右の数値</h2>
+<div class="ch mt" id="ch5"></div>
+<div class="note" id="n5"></div>
+<details class="note"><summary><b>数値の見方</b></summary>
+<p><b>口角の上がり量</b>：真顔のときと比べて、口角が目の高さに向かってどれだけ上がったかの最大値です。目と目の距離を100%として測っています。</p>
+<p><b>笑顔になる速さ</b>：口角が動き始めて（最大の10%）から、最大の80%に届くまでの時間です。短いほど速く笑顔になっています。</p>
+<p><b>眉の動く範囲・目の開き</b>：動画の中で眉の高さがどれだけ動いたか、真顔のときの目の開きと、笑顔で目が細くなった量です。</p>
+<p><b>見るポイント</b>：左右の差が小さいか、前回より動きが大きく・速くなったかを見てください。毎回同じ撮り方で撮ると比べやすくなります。</p>
+</details>
+<button class="btn" id="rep5">レポート画像を作る</button>
+</div>
+<div class="ba">
+<h2>表情の動きのビフォーアフター</h2>
+<p class="sub">施術前と施術後の動画で、口角の動きや速さの変化を見ます。</p>
+<div class="picks">
+<label class="pick" id="l10">Before<small>施術前の動画</small><input type="file" accept="video/*" id="f10"></label>
+<label class="pick" id="l11">After<small>施術後の動画</small><input type="file" accept="video/*" id="f11"></label>
+</div>
+<div class="res" id="r6" hidden>
+<figure><canvas id="mch2"></canvas><figcaption>点線がBefore、実線がAfterです（動き始めの時間をそろえています）</figcaption></figure>
+<div class="cvs" id="c6"></div>
+<h2>数値の変化</h2>
+<div class="ch" id="ch6"></div>
+<div class="note" id="n6"></div>
+<button class="btn" id="rep6">レポート画像を作る</button>
+</div>
+</div>
+</section>
 </main>
 
 <style>
@@ -261,6 +305,27 @@ const GUIDE={
   LUM_MAX:235,        // 明るさの上限（0〜255）
   ALIGN_POS:0.05,     // After：Beforeの位置とのずれの許容
   ALIGN_SIZE:0.06     // After：Beforeの大きさとのずれの許容
+ }
+};
+// ===== 表情の動きの設定（ここの数字を変えると調整できます） =====
+const MOTION={
+ FPS:15,              // 1秒あたりの解析コマ数
+ MAX_SEC:8,           // 動画の先頭から何秒までを解析するか
+ REC_SEC:5,           // カメラで撮るときの録画の長さ（秒）
+ PROMPTS:[[1,'真顔のまま、カメラを見てください'],[3,'ゆっくり笑顔に…'],[5,'ゆっくり真顔に戻してください']], // [この秒まで, 案内]
+ FRAME_MAX:720,       // 解析する画像の長い辺（px）
+ BASE_RATIO:0.2,      // 笑顔の度合い（blendshapes）が低いコマのうち、この割合を「真顔」の基準にする
+ ONSET:0.1,           // 動き始め＝最大の10%
+ REACH:0.8,           // 速さの到達点＝最大の80%
+ MIN_DETECT:0.6,      // 顔が見つかったコマがこの割合より少ないとエラー
+ MIN_LIFT:3,          // 口角の上がり量（%）がこれより小さいと「動きが小さい」と注意
+ TH:{                 // ビフォーアフターの誤差の基準（仮の値。施術なしで撮り直すテストで調整してください）
+  lift:2,             //   口角の上がり量（%）
+  liftDiff:2,         //   口角の上がり量の左右差（%）
+  speed:0.15,         //   笑顔になる速さ（秒）
+  speedDiff:0.1,      //   速さの左右差（秒）
+  brow:1.5,           //   眉の動く範囲（%）
+  eye:1.5             //   目の開き（%）
  }
 };
 {
@@ -468,6 +533,8 @@ function today(){const d=new Date();return `${d.getFullYear()}年${d.getMonth()+
 let lastArgs=null;
 function report(src,title,lines){
  lastArgs=[src,title,lines];
+ const mg=document.createElement('canvas').getContext('2d');mg.font='34px "Zen Kaku Gothic New",sans-serif';
+ const wl=[];lines.forEach(t=>{let cur='';for(const ch of t){if(cur&&mg.measureText(cur+ch).width>1080-96){wl.push(cur);cur='　'+ch}else cur+=ch}wl.push(cur)});lines=wl;
  const W=1080,s=W/src.width,h=Math.round(src.height*s),c=document.createElement('canvas');
  c.width=W;c.height=150+h+60+lines.length*54+80;const g=c.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#7d1f43';g.fillRect(0,0,W,150);
@@ -642,8 +709,8 @@ $('#rep3').addEventListener('click',()=>report(rep3.cv,'AIボディ分析',rep3.
 $('#rep4').addEventListener('click',()=>report($('#co2'),'AIボディ分析 Before / After',rep4));
 $('#flip').addEventListener('change',()=>{render3();render4()});
 
-const tab=i=>{[1,2,3].forEach(n=>{$('#t'+n).classList.toggle('on',i==n);$('#p'+n).hidden=i!=n})};
-$('#t3').addEventListener('click',()=>tab(3));
+const tab=i=>{[1,2,3,4].forEach(n=>{$('#t'+n).classList.toggle('on',i==n);$('#p'+n).hidden=i!=n})};
+$('#t3').addEventListener('click',()=>tab(3));$('#t4').addEventListener('click',()=>tab(4));
 $('#t1').addEventListener('click',()=>tab(1));$('#t2').addEventListener('click',()=>tab(2));
 $('#rep1').addEventListener('click',()=>report(rep1Lines.repCanvas,'AIフェイス分析',rep1Lines));
 $('#rep2').addEventListener('click',()=>{const a=$('#cs'),b=$('#co');report(sideBy(a,b),'AIフェイス分析 Before / After',rep2Lines)});
@@ -661,6 +728,148 @@ $('#sv').addEventListener('click',async()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(lastRep);a.download=fn;document.body.append(a);a.click();a.remove();
  m.textContent='保存しました（うまくいかないときは画像を長押ししてください）';
 });
+// ===== 表情の動き =====
+let MV=null,MB=null,MA=null,rep5=null,rep6=null;
+const nextTs=t=>{cam.lastTs=Math.max(t,cam.lastTs+1);return cam.lastTs};
+const smileOf=r=>{const c=(r.faceBlendshapes&&r.faceBlendshapes[0]&&r.faceBlendshapes[0].categories)||[];let s=0;c.forEach(x=>{if(x.categoryName==='mouthSmileLeft'||x.categoryName==='mouthSmileRight')s+=x.score/2});return s};
+const copyLm=lm=>lm.map(p=>({x:p.x,y:p.y,z:p.z}));
+const keyD=(c,raw)=>({c,raw,P:raw.map(p=>({x:p.x*c.width,y:p.y*c.height}))});
+// 動画ファイルを1秒15コマずつ取り出して解析
+async function analyzeVideo(file,prog){
+ const fv=await liveModel('face'),v=document.createElement('video'),url=URL.createObjectURL(file);
+ v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;
+ try{
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('動画を読み込めませんでした。別の動画で試してください'));setTimeout(()=>rej(new Error('動画の読み込みに時間がかかりすぎました')),20000);v.play().then(()=>v.pause()).catch(()=>{})});
+  v.pause();
+  const dur=v.duration;if(!isFinite(dur)||dur<1.5)throw new Error('動画が短すぎるか、長さを読み取れませんでした（2〜8秒くらいの動画で試してください）');
+  const W=v.videoWidth,H=v.videoHeight,k=Math.min(1,MOTION.FRAME_MAX/Math.max(W,H)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.round(W*k);c.height=Math.round(H*k);
+  const end=Math.min(dur-0.05,MOTION.MAX_SEC),n=Math.floor(end*MOTION.FPS)+1,R={samples:[],W:c.width,H:c.height,neu:null,peak:null,minSm:9,maxSm:-1};
+  const base=cam.lastTs+1000;
+  const seek=t=>new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(f,2000)});
+  for(let i=0;i<n;i++){
+   const t=i/MOTION.FPS;await seek(t);
+   if(v.requestVideoFrameCallback)await Promise.race([new Promise(r=>v.requestVideoFrameCallback(()=>r())),sleep(120)]);
+   g.drawImage(v,0,0,c.width,c.height);
+   let r=null;try{r=fv.detectForVideo(c,nextTs(base+t*1000))}catch(e){}
+   const lm=r&&r.faceLandmarks&&r.faceLandmarks[0],sm=r?smileOf(r):0;
+   R.samples.push({t,raw:lm?copyLm(lm):null,sm});
+   if(lm){const snap=()=>{const x=document.createElement('canvas');x.width=c.width;x.height=c.height;x.getContext('2d').drawImage(c,0,0);return keyD(x,copyLm(lm))};
+    if(sm<R.minSm){R.minSm=sm;R.neu=snap()}if(sm>R.maxSm){R.maxSm=sm;R.peak=snap()}}
+   if(prog)prog(i+1,n);
+  }
+  return R;
+ }finally{v.removeAttribute('src');v.load();URL.revokeObjectURL(url)}
+}
+const smooth=a=>a.map((v,i)=>{let s=0,n=0;for(let j=i-1;j<=i+1;j++)if(j>=0&&j<a.length){s+=a[j];n++}return s/n});
+function cross(t,a,thr){for(let i=0;i<a.length;i++)if(a[i]>=thr){if(!i)return t[0];return t[i-1]+(thr-a[i-1])/((a[i]-a[i-1])||1)*(t[i]-t[i-1])}return null}
+// コマごとの点から、口角・眉・目の動きをまとめる（A＝顔の右側の点61/33、B＝左側の点291/263）
+function motionSummary(R){
+ const fr=[];
+ R.samples.forEach(s=>{if(!s.raw)return;const P=s.raw.map(p=>({x:p.x*R.W,y:p.y*R.H})),F=frame(P),L=F.L,ref=(L(33).Y+L(133).Y+L(263).Y+L(362).Y)/4,D=(a,b)=>Math.hypot(P[a].x-P[b].x,P[a].y-P[b].y)/F.iod;
+  fr.push({t:s.t,sm:s.sm,cA:L(61).Y-ref,cB:L(291).Y-ref,bA:L(av(P,BA)).Y-ref,bB:L(av(P,BB)).Y-ref,oA:D(159,145),oB:D(386,374),yaw:Math.atan2(s.raw[454].z-s.raw[234].z,s.raw[454].x-s.raw[234].x)*180/Math.PI})});
+ if(fr.length<8||fr.length<R.samples.length*MOTION.MIN_DETECT)throw new Error('動画の中で顔が見つからないコマが多すぎます。正面から明るい場所で撮った動画で試してください');
+ const keys=['cA','cB','bA','bB','oA','oB'],nb=Math.max(3,Math.round(fr.length*MOTION.BASE_RATIO)),bs=[...fr].sort((a,b)=>a.sm-b.sm).slice(0,nb),base={};
+ keys.forEach(k=>base[k]=bs.reduce((s,f)=>s+f[k],0)/nb);
+ const t=fr.map(f=>f.t),S2={};keys.forEach(k=>S2[k]=smooth(fr.map(f=>f[k])));
+ const LA=S2.cA.map(v=>(base.cA-v)*100),LB=S2.cB.map(v=>(base.cB-v)*100);
+ const side=(Lf)=>{const M=Math.max(...Lf);if(M<=0.5)return {max:Math.max(0,M),t10:null,t80:null,dt:null};const t10=cross(t,Lf,M*MOTION.ONSET),t80=cross(t,Lf,M*MOTION.REACH);return {max:M,t10,t80,dt:t80-t10}};
+ const a=side(LA),b=side(LB),rng=k=>(Math.max(...S2[k])-Math.min(...S2[k]))*100;
+ let ip=0;LA.forEach((v,i)=>{if(v+LB[i]>LA[ip]+LB[ip])ip=i});
+ const amount=(a.max+b.max)/2,dtOk=a.dt!=null&&b.dt!=null;
+ return {t,LA,LB,a,b,amount,diff:a.max-b.max,
+  dt:dtOk?(a.dt+b.dt)/2:null,dtDiff:dtOk?a.dt-b.dt:null,onset:a.t10!=null&&b.t10!=null?(a.t10+b.t10)/2:(a.t10??b.t10??0),
+  brA:rng('bA'),brB:rng('bB'),eA0:base.oA*100,eB0:base.oB*100,eAn:(base.oA-S2.oA[ip])*100,eBn:(base.oB-S2.oB[ip])*100,
+  yaw:fr.reduce((s,f)=>s+Math.abs(f.yaw),0)/fr.length,dur:R.samples[R.samples.length-1].t+1/MOTION.FPS,neu:R.neu,peak:R.peak};
+}
+// 時間のグラフ（白い面に描く。右＝青、左＝オレンジ。点線＝Before、実線＝After）
+const C_R='#257de0',C_L='#f47230';
+function niceStep(r){const e=Math.pow(10,Math.floor(Math.log10(r/4))),m=r/4/e;return (m<1.5?1:m<3?2:m<7?5:10)*e}
+function motionChart(cv,series){
+ const W=800,H=500,pl=64,pr=118,pb=50,F='"Zen Kaku Gothic New",sans-serif';cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ // 凡例（入りきらなければ折り返す）
+ g.font=`22px ${F}`;const leg=[];let lx=20,ly=70;series.forEach(s=>{const w=44+g.measureText(s.label).width+22;if(lx+w>W-10){lx=20;ly+=32}leg.push([s,lx,ly]);lx+=w});
+ const pt=ly+40;
+ const tmax=Math.max(1,...series.map(s=>s.t[s.t.length-1]||0)),vals=series.flatMap(s=>s.v);
+ let vmin=Math.min(0,...vals),vmax=Math.max(5,...vals);const st2=niceStep(vmax-vmin);vmin=Math.floor(vmin/st2)*st2;vmax=Math.ceil(vmax*1.05/st2)*st2;
+ const X=t=>pl+t/tmax*(W-pl-pr),Y=v=>pt+(vmax-v)/(vmax-vmin)*(H-pt-pb);
+ g.font=`22px ${F}`;g.fillStyle='#6e6e6e';g.textAlign='right';g.textBaseline='middle';
+ for(let v=vmin;v<=vmax+1e-9;v+=st2){g.strokeStyle=Math.abs(v)<1e-9?'#bdbdbd':'#ececec';g.lineWidth=2;g.beginPath();g.moveTo(pl,Y(v));g.lineTo(W-pr,Y(v));g.stroke();g.fillText(`${+v.toFixed(1)}`,pl-12,Y(v))}
+ g.textAlign='center';g.textBaseline='top';const ts=tmax>6?2:1;for(let s=0;s<=tmax+1e-9;s+=ts)g.fillText(s+'秒',X(s),H-pb+12);
+ g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#24161b';g.font=`700 26px ${F}`;g.fillText('口角の上がり量（%）',20,36);
+ g.font=`22px ${F}`;leg.forEach(([s,x,y])=>{g.strokeStyle=s.col;g.lineWidth=5;g.setLineDash(s.dash?[12,9]:[]);g.beginPath();g.moveTo(x,y-8);g.lineTo(x+36,y-8);g.stroke();g.setLineDash([]);g.fillStyle='#24161b';g.fillText(s.label,x+44,y)});
+ g.save();g.beginPath();g.rect(pl,pt-8,W-pl-pr,H-pt-pb+16);g.clip();
+ series.forEach(s=>{g.strokeStyle=s.col;g.lineWidth=5;g.lineJoin='round';g.lineCap='round';g.setLineDash(s.dash?[12,9]:[]);g.beginPath();s.t.forEach((t,i)=>i?g.lineTo(X(t),Y(s.v[i])):g.moveTo(X(t),Y(s.v[i])));g.stroke();g.setLineDash([])});
+ series.forEach(s=>{if(s.mark==null)return;const i=s.t.findIndex(t=>t>=s.mark);if(i<0)return;const v=s.v[Math.max(0,i)];g.fillStyle='#fff';g.beginPath();g.arc(X(s.mark),Y(v),11,0,7);g.fill();g.fillStyle=s.col;g.beginPath();g.arc(X(s.mark),Y(v),8,0,7);g.fill()});
+ g.restore();
+ // 線の右端に名前（重ならないようにずらす）
+ const ends=series.map(s=>({s,y:Y(s.v[s.v.length-1]??0)})).sort((a,b)=>a.y-b.y);
+ for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<28)ends[i].y=ends[i-1].y+28;
+ g.font=`700 22px ${F}`;g.textBaseline='middle';ends.forEach(({s,y})=>{g.strokeStyle=s.col;g.lineWidth=5;g.setLineDash(s.dash?[8,6]:[]);g.beginPath();g.moveTo(W-pr+14,y);g.lineTo(W-pr+38,y);g.stroke();g.setLineDash([]);g.fillStyle='#24161b';g.fillText(s.short||s.label,W-pr+46,y)});
+ g.textBaseline='alphabetic';
+}
+const colOf=lab=>lab==='右'?C_R:C_L;
+function stackV(a,b){const W=1000,ha=a.height*W/a.width,hb=b.height*W/b.width,c=document.createElement('canvas');c.width=W;c.height=Math.round(ha+hb+10);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.drawImage(a,0,0,W,ha);g.drawImage(b,0,ha+10,W,hb);c.eyeBars=[...mapBars(a.eyeBars,W/a.width,0,0),...mapBars(b.eyeBars,W/b.width,0,ha+10)];return c}
+const sec2=v=>v==null?'--':v.toFixed(2)+'秒';
+const sgs=v=>Math.abs(v)<0.005?'±0.00':(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+function addFrames(box,list){box.innerHTML='';return list.map(([d,cap])=>{const f=document.createElement('figure'),cv=document.createElement('canvas');drawFace(cv,d,measure(d));f.append(cv);const c=document.createElement('figcaption');c.textContent=cap;f.append(c);box.append(f);return cv})}
+function render5(){
+ if(!MV)return;const M=MV,s=S();$('#r5').hidden=false;
+ $('#mv1').innerHTML=M.amount.toFixed(1)+'<small>%</small>';$('#mv2').innerHTML=f1(M.diff)+'<small>%</small>';
+ const bigger=Math.abs(M.diff)<1?'左右ほぼ同じだけ上がっています':`顔の${s[M.diff>0?0:1]}の口角の方がよく上がります`;
+ const warn=[];if(M.amount<MOTION.MIN_LIFT)warn.push('笑顔の動きが小さいようです。「真顔 → ゆっくり笑顔 → 真顔」をはっきり動かして撮り直すと正確になります。');
+ if(M.yaw>7)warn.push(`顔が少し横を向いているようです（平均 約${f1(M.yaw)}°）。左右の差が大きめに出ることがあります。`);
+ $('#w5').innerHTML=warn.map(w=>`<p class="warn">${w}</p>`).join('');
+ motionChart($('#mch'),[{t:M.t,v:M.LA,col:colOf(s[0]),label:'顔の'+s[0],short:s[0],mark:M.a.t80},{t:M.t,v:M.LB,col:colOf(s[1]),label:'顔の'+s[1],short:s[1],mark:M.b.t80}]);
+ const cvs=M.neu&&M.peak?addFrames($('#c5'),[[M.neu,'真顔のコマ'],[M.peak,'笑顔がいちばん大きいコマ']]):[];
+ const rows=[['口角の上がり量',M.a.max,M.b.max,'%',1],['笑顔になる速さ（80%まで）',M.a.dt,M.b.dt,'秒',2],['眉の動く範囲',M.brA,M.brB,'%',1],['目の開き（真顔）',M.eA0,M.eB0,'%',1],['笑顔で目が細くなる量',M.eAn,M.eBn,'%',1]];
+ const fmt=(v,u,dp)=>v==null?'--':v.toFixed(dp)+u;
+ $('#ch5').innerHTML=`<div class="h">項目</div><div class="h">顔の${s[0]}</div><div class="h">顔の${s[1]}</div><div class="h">左右差</div>`+rows.map(([l,a,b,u,dp])=>`<div>${l}</div><div>${fmt(a,u,dp)}</div><div>${fmt(b,u,dp)}</div><div>${a==null||b==null?'--':(dp===2?sgs(a-b):sg(a-b))+u}</div>`).join('');
+ let t=bigger+'。';
+ if(M.dtDiff!=null)t+=Math.abs(M.dtDiff)<0.1?' 笑顔になる速さは左右ほぼ同じです。':` 顔の${s[M.dtDiff<0?0:1]}の方が${Math.abs(M.dtDiff).toFixed(2)}秒早く笑顔になります。`;
+ t+=' 数値は撮り方で変わるので、毎回同じ条件で撮って比べてください。';$('#n5').textContent=t;
+ rep5={cv:cvs.length?stackV($('#mch'),sideBy(cvs[0],cvs[1])):$('#mch'),lines:[`動きの量 ${M.amount.toFixed(1)}%・左右差 ${f1(M.diff)}%`,...rows.map(([l,a,b,u,dp])=>`${l}：${s[0]} ${fmt(a,u,dp)}・${s[1]} ${fmt(b,u,dp)}`)]};
+}
+function render6(){
+ if(!MB||!MA)return;const s=S(),TH=MOTION.TH;$('#r6').hidden=false;
+ const al=M=>M.t.map(t=>t-M.onset+0.5),ser=[];
+ [[MB,true,'Before'],[MA,false,'After']].forEach(([M,dash,nm])=>{const tt=al(M),keep=tt.map(t=>t>=0);const f=a=>a.filter((_,i)=>keep[i]);
+  ser.push({t:f(tt),v:f(M.LA),col:colOf(s[0]),dash,label:`顔の${s[0]}・${nm}`,short:`${s[0]}・${nm==='Before'?'前':'後'}`},{t:f(tt),v:f(M.LB),col:colOf(s[1]),dash,label:`顔の${s[1]}・${nm}`,short:`${s[1]}・${nm==='Before'?'前':'後'}`})});
+ motionChart($('#mch2'),ser);
+ const cvs=MB.peak&&MA.peak?addFrames($('#c6'),[[MB.peak,'Before：笑顔がいちばん大きいコマ'],[MA.peak,'After：笑顔がいちばん大きいコマ']]):[];
+ const R=[['口角の上がり量（左右平均）',MB.amount,MA.amount,'%',1,TH.lift,1],['口角の上がり量の左右差',Math.abs(MB.diff),Math.abs(MA.diff),'%',-1,TH.liftDiff,1],
+  ['笑顔になる速さ（左右平均）',MB.dt,MA.dt,'秒',-1,TH.speed,2],['速さの左右差',MB.dtDiff==null?null:Math.abs(MB.dtDiff),MA.dtDiff==null?null:Math.abs(MA.dtDiff),'秒',-1,TH.speedDiff,2],
+  ['眉の動く範囲（左右平均）',(MB.brA+MB.brB)/2,(MA.brA+MA.brB)/2,'%',0,TH.brow,1],['目の開き（真顔・左右平均）',(MB.eA0+MB.eB0)/2,(MA.eA0+MA.eB0)/2,'%',0,TH.eye,1]].filter(r=>r[1]!=null&&r[2]!=null);
+ const fd=(d,dp)=>dp===2?sgs(d):sg(d);
+ $('#ch6').innerHTML=`<div class="h">項目</div><div class="h">Before</div><div class="h">After</div><div class="h">変化</div>`+R.map(([l,b,a,u,good,th,dp])=>{
+  const d=a-b,ok=Math.abs(d)>=th,gd=good!==0&&d*good>0&&Math.abs(d)>=0.5*10**-dp,cls=ok&&good!==0?(gd?'up':'dn'):'';
+  return `<div>${l}</div><div>${b.toFixed(dp)}${u}</div><div>${a.toFixed(dp)}${u}</div><div class="${cls}">${fd(d,dp)}${u}${ok?'':`<br><small>誤差内${gd?'・良い方向':''}</small>`}</div>`}).join('');
+ const word={'口角の上がり量（左右平均）':['口角の上がり量が','大きくなりました','大きくなる方向'],'口角の上がり量の左右差':['口角の上がり量の左右差が','小さくなりました'],'笑顔になる速さ（左右平均）':['笑顔になるまでの時間が','短くなりました'],'速さの左右差':['速さの左右差が','小さくなりました']};
+ const real=[],soft=[];
+ R.forEach(([l,b,a,u,good,th,dp])=>{const d=a-b;if(good===0||d*good<=0)return;const w=word[l];if(Math.abs(d)>=th)real.push(`${w[0]}${dp===2?Math.abs(d).toFixed(2):f1(d)}${u}${w[1]}`);else if(Math.abs(d)>=th*0.3)soft.push(l)});
+ let t=real.length?real.join('。')+'。':'今回は、はっきり変わったと言える項目はありませんでした。';
+ if(soft.length)t+=` ${soft.join('、')}は良い方向に動いています（今回は誤差の範囲）。`;
+ $('#n6').textContent=t+' 眉と目の開きは、良し悪しを決めずに変化だけ表示しています。誤差の基準はまだ仮の値なので、施術なしで撮り直すテストで調整してください。';
+ rep6={cv:cvs.length?stackV($('#mch2'),sideBy(cvs[0],cvs[1])):$('#mch2'),lines:R.map(([l,b,a,u,good,th,dp])=>{const d=a-b;return `${l}：${b.toFixed(dp)} → ${a.toFixed(dp)}${u}（${fd(d,dp)}${u}${Math.abs(d)>=th?'':(good!==0&&d*good>0&&Math.abs(d)>=0.5*10**-dp?'・誤差内で良い方向':'・誤差内')}）`})};
+}
+const MSLOT={l9:M=>{MV=M;render5()},l10:M=>{MB=M;render6()},l11:M=>{MA=M;render6()}};
+async function useMotion(id,R,how,extra){
+ const lab=$('#'+id);if(R.neu)thumb(lab,R.neu.c);
+ let M;try{M=motionSummary(R)}catch(e){st.textContent=e.message;st.className='err';return}
+ lab.querySelector('small').textContent=`${how}・${M.dur.toFixed(1)}秒`;
+ try{MSLOT[id](M)}catch(e){st.textContent=e.message||String(e);st.className='err';return}
+ st.className='';st.textContent='表情の動きを分析しました'+(extra||'');
+ const sec=lab.closest('section, .ba'),res=sec&&sec.querySelector('.res:not([hidden])');if(res)res.scrollIntoView({behavior:'smooth',block:'start'});
+}
+['l9','l10','l11'].forEach(id=>{const inp=$('#'+id+' input');inp.addEventListener('change',async()=>{
+ const f=inp.files[0];if(!f)return;st.className='';st.textContent='動画を読み込んでいます…';
+ try{const R=await analyzeVideo(f,(i,n)=>{st.textContent=`AIが表情の動きを読み取っています…（${i}/${n}コマ）`});await useMotion(id,R,'動画')}
+ catch(e){st.textContent=e.message||String(e);st.className='err'}
+ inp.value='';
+})});
+$('#rep5').addEventListener('click',()=>{if(rep5)report(rep5.cv,'AI表情の動き分析',rep5.lines)});
+$('#rep6').addEventListener('click',()=>{if(rep6)report(rep6.cv,'AI表情の動き Before / After',rep6.lines)});
+$('#flip').addEventListener('change',()=>{render5();render6()});
 // ===== カメラで撮る =====
 const MODEL_FACE='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const MODEL_POSE_LIVE='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -680,13 +889,16 @@ const SLOTS=[
  {id:'l5',mode:'body',kind:'front',title:'正面の全身',apply:ds=>{BF=avgBody(ds);render3()}},
  {id:'l6',mode:'body',kind:'side',title:'横向きの全身',apply:ds=>{BS=avgBody(ds);render3()}},
  {id:'l7',mode:'body',kind:'front',title:'Before（からだ）',apply:ds=>{BBf=ds;render4()}},
- {id:'l8',mode:'body',kind:'front',title:'After（からだ）',ghost:()=>BBf&&BBf[0],apply:ds=>{BA2=ds;render4()}}];
+ {id:'l8',mode:'body',kind:'front',title:'After（からだ）',ghost:()=>BBf&&BBf[0],apply:ds=>{BA2=ds;render4()}},
+ {id:'l9',mode:'face',kind:'motion',title:'表情の動画',wide:true},
+ {id:'l10',mode:'face',kind:'motion',title:'Before（表情の動き）'},
+ {id:'l11',mode:'face',kind:'motion',title:'After（表情の動き）',ghost:()=>MB&&MB.neu}];
 const CAMSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-SLOTS.forEach(S=>{const lab=$('#'+S.id),w=document.createElement('div'),b=document.createElement('button');w.className='slot';lab.replaceWith(w);
+SLOTS.forEach(S=>{const lab=$('#'+S.id),w=document.createElement('div'),b=document.createElement('button');w.className='slot';if(S.wide)w.style.gridColumn='1/-1';lab.replaceWith(w);
  b.type='button';b.className='cam';b.innerHTML=CAMSVG+'カメラで撮る';b.setAttribute('aria-label',S.title+'をカメラで撮る');b.addEventListener('click',()=>openCam(S));w.append(lab,b)});
 
 const V=$('#camv'),O=$('#camo'),CB=$('#cbox'),smp=document.createElement('canvas'),smg=smp.getContext('2d',{willReadFrequently:true});
-const cam={S:null,stream:null,facing:'user',mir:true,raf:0,model:null,okSince:0,busy:false,lastTs:0,n:0,lum:null,bbox:null,ghost:null,gEdge:null,tgt:null,run:0};
+const cam={rec:null,S:null,stream:null,facing:'user',mir:true,raf:0,model:null,okSince:0,busy:false,lastTs:0,n:0,lum:null,bbox:null,ghost:null,gEdge:null,tgt:null,run:0};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setMsg(t,cls){const m=$('#cmsg');m.textContent=t;m.className=cls||''}
 function setProg(p){$('#cprog').style.width=Math.max(0,Math.min(1,p))*100+'%'}
@@ -717,7 +929,7 @@ function ghostInfo(S){
 async function openCam(S){
  cam.S=S;cam.okSince=0;cam.busy=false;cam.model=null;cam.lum=null;cam.bbox=null;
  $('#cam').hidden=false;document.body.style.overflow='hidden';$('#camt').textContent=S.title+'を撮る';
- setMsg('カメラを準備しています…');setProg(0);setChecks([]);$('#camgo').disabled=true;
+ setMsg('カメラを準備しています…');setProg(0);setChecks([]);$('#camgo').disabled=true;cam.rec=null;$('#camgo').textContent=S.kind==='motion'?'今すぐ録画':'今すぐ撮る';
  ghostInfo(S);
  try{if(!await startStream())return}catch(e){setMsg(camErr(e),'err');return}
  setMsg('AIを準備しています…（初回は少し時間がかかります）');
@@ -725,13 +937,13 @@ async function openCam(S){
  if($('#cam').hidden||cam.S!==S)return;
  $('#camgo').disabled=false;loop();
 }
-function closeCam(){cam.run++;cancelAnimationFrame(cam.raf);stopStream();$('#cam').hidden=true;document.body.style.overflow='';cam.busy=false}
+function closeCam(){cam.rec=null;cam.run++;cancelAnimationFrame(cam.raf);stopStream();$('#cam').hidden=true;document.body.style.overflow='';cam.busy=false}
 $('#camx').addEventListener('click',closeCam);
 $('#camsw').addEventListener('click',async()=>{
- if(cam.busy)return;cam.facing=cam.facing==='user'?'environment':'user';cam.okSince=0;setProg(0);
+ if(cam.busy||cam.rec)return;cam.facing=cam.facing==='user'?'environment':'user';cam.okSince=0;setProg(0);
  try{await startStream()}catch(e){setMsg(camErr(e),'err')}
 });
-$('#camgo').addEventListener('click',()=>{if(!cam.busy&&V.videoWidth)shoot()});
+$('#camgo').addEventListener('click',()=>{if(!cam.busy&&!cam.rec&&V.videoWidth)(cam.S.kind==='motion'?startRec():shoot())});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('#cam').hidden&&!cam.busy)closeCam()});
 addEventListener('resize',()=>{if(!$('#cam').hidden)fitBox()});
 
@@ -843,12 +1055,13 @@ function loop(){
   if(run!==cam.run||$('#cam').hidden)return;cam.raf=requestAnimationFrame(tick);
   if(cam.busy||!cam.model||V.readyState<2||!V.videoWidth)return;
   if(O.width!==V.videoWidth||O.height!==V.videoHeight)fitBox();
+  if(cam.rec){recTick(performance.now());return}
   let ts=performance.now();if(ts<=cam.lastTs)ts=cam.lastTs+1;cam.lastTs=ts;
   let r;try{r=cam.model.detectForVideo(V,ts)}catch(e){return}
   if(cam.n++%3===0)try{sampleLum()}catch(e){}
   const res=cam.S.mode==='face'?checkFace(r):checkBody(r);
   drawCam(res);setChecks(res.checks);
-  if(res.ok){if(!cam.okSince)cam.okSince=ts;const p=(ts-cam.okSince)/GUIDE.HOLD_MS;setProg(p);setMsg('そのまま動かないでください','ok');if(p>=1)shoot()}
+  if(res.ok){if(!cam.okSince)cam.okSince=ts;const p=(ts-cam.okSince)/GUIDE.HOLD_MS;setProg(p);setMsg(cam.S.kind==='motion'?'そのまま…録画を始めます':'そのまま動かないでください','ok');if(p>=1)(cam.S.kind==='motion'?startRec():shoot())}
   else{cam.okSince=0;setProg(0);setMsg(res.msg)}
  };
  cam.raf=requestAnimationFrame(tick);
@@ -861,6 +1074,27 @@ async function shoot(){
   setMsg(`撮影しています… ${i+1}/${GUIDE.SHOTS}`,'ok');fl2.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>fl2.classList.remove('on')));
  }
  await sleep(200);closeCam();await fromCamera(S,out);
+}
+// 表情の動き：案内に合わせて録画しながら、1秒15コマずつ解析する
+function startRec(){const w=V.videoWidth,h=V.videoHeight,k=Math.min(1,MOTION.FRAME_MAX/Math.max(w,h));
+ cam.okSince=0;cam.rec={t0:performance.now(),last:0,samples:[],W:Math.round(w*k),H:Math.round(h*k),neu:null,peak:null,minSm:9,maxSm:-1};setProg(0)}
+function recTick(ts){
+ const R=cam.rec,t=(ts-R.t0)/1000;
+ if(t>=MOTION.REC_SEC){finishRec();return}
+ setProg(t/MOTION.REC_SEC);const ph=MOTION.PROMPTS.find(p=>t<p[0]);setMsg(ph?ph[1]:'そのまま…','ok');
+ $('#cchk').innerHTML=`<span class="ok">● 録画中 ${t.toFixed(1)}秒 / ${MOTION.REC_SEC}秒</span>`;
+ if(ts-R.last<1000/MOTION.FPS-4)return;R.last=ts;
+ let r=null;try{r=cam.model.detectForVideo(V,nextTs(ts))}catch(e){}
+ const lm=r&&r.faceLandmarks&&r.faceLandmarks[0],sm=r?smileOf(r):0;
+ R.samples.push({t,raw:lm?copyLm(lm):null,sm});
+ if(lm){const snap=()=>{const c=document.createElement('canvas');c.width=R.W;c.height=R.H;c.getContext('2d').drawImage(V,0,0,R.W,R.H);return keyD(c,copyLm(lm))};
+  if(sm<R.minSm){R.minSm=sm;R.neu=snap()}if(sm>R.maxSm){R.maxSm=sm;R.peak=snap()}}
+ drawCam({ok:true,L:lm||null});
+}
+async function finishRec(){
+ const S=cam.S,R=cam.rec;cam.rec=null;cam.busy=true;setMsg('分析しています…','ok');setProg(1);await sleep(150);closeCam();
+ let flipMsg='';if($('#flip').checked){$('#flip').checked=false;$('#flip').dispatchEvent(new Event('change'));flipMsg='（カメラの動画は左右反転していないので「自撮りで左右が反転している写真」のチェックを外しました）'}
+ await useMotion(S.id,R,'カメラで録画',flipMsg);
 }
 async function fromCamera(S,cvs){
  const lab=$('#'+S.id);thumb(lab,cvs[0]);lab.querySelector('small').textContent=`カメラで${cvs.length}枚撮影`;st.className='';
