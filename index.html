@@ -64,6 +64,9 @@ summary{cursor:pointer;min-height:32px}.note p{margin:8px 0 0}
 .note{background:var(--soft);border-radius:14px;padding:14px;margin:12px 0;font-size:15px}
 .btn{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
 h2{font-size:22px;margin:22px 0 6px}
+.lay{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 -4px}
+.lay button{min-height:36px;padding:0 12px;border:1.5px solid var(--ac);border-radius:999px;background:var(--bg);color:var(--ac);font-weight:700;font-size:14px;cursor:pointer}
+.lay button[aria-pressed=true]{background:var(--ac);color:#fff}
 </style>
 <section id="p1">
 <div class="picks">
@@ -73,6 +76,7 @@ h2{font-size:22px;margin:22px 0 6px}
 <div class="res" id="r1" hidden>
 <div class="score"><div><p>真顔</p><div class="big" id="sc">--</div></div><div id="sc2b" hidden><p>笑顔</p><div class="big" id="sc2">--</div></div><p>左右対称スコア<br>100に近いほど左右がそろっています</p></div>
 <div id="w1"></div>
+<div class="lay" id="lay1" role="group" aria-label="画像の表示の切り替え"><button data-k="mid" aria-pressed="true">中心線</button><button data-k="brow" aria-pressed="true">眉</button><button data-k="eye" aria-pressed="true">目</button><button data-k="mouth" aria-pressed="true">口角</button><button data-k="oval" aria-pressed="true">輪郭</button><button data-k="pts" aria-pressed="true">点</button></div>
 <div class="cvs" id="c1"></div>
 <h2>左右差</h2><div class="rows" id="m1"></div>
 <div id="sm"></div>
@@ -90,7 +94,10 @@ h2{font-size:22px;margin:22px 0 6px}
 .sl{margin:10px 0 4px}.sl input{width:100%;height:44px;accent-color:var(--ac)}
 .ch{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:0;font-size:14px;margin-top:8px}
 .ch div{padding:9px 4px;border-bottom:1px solid var(--line)}.ch .h{font-size:12px;color:var(--mute)}
-.ch small{color:var(--mute);font-size:12px}.up{color:#1c7a4a;font-weight:700}.dn{color:var(--ac);font-weight:700}
+.ch small{color:var(--mute);font-size:12px}
+.adj summary small{font-size:12px;color:var(--mute);margin-left:4px}
+.adjg{display:grid;grid-template-columns:2.6em minmax(0,1fr) 5.2em;gap:2px 8px;align-items:center;margin-top:8px}
+.adjg input{width:100%;height:44px;accent-color:var(--ac)}.adjg output{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}.up{color:#1c7a4a;font-weight:700}.dn{color:var(--ac);font-weight:700}
 </style>
 <section id="p2" hidden>
 <div class="picks">
@@ -103,6 +110,16 @@ h2{font-size:22px;margin:22px 0 6px}
 <p class="tip">AIが目と鼻の位置で1枚目どうしを自動で合わせています。つまみを動かすと左がBefore、右がAfterです。</p>
 <canvas id="cs"></canvas>
 <div class="sl"><input type="range" id="rng" min="0" max="100" value="50" aria-label="BeforeとAfterの境目"></div>
+<details class="note adj"><summary><b>位置の微調整</b><small>見た目の重ね合わせだけ・数値は変わりません</small></summary>
+<p>自動の位置合わせがずれて見えるときに、Afterの写真を動かして合わせます。</p>
+<div class="adjg">
+<label for="adjx">左右</label><input type="range" id="adjx" min="-10" max="10" step="0.1" value="0"><output id="adjxv" for="adjx">0</output>
+<label for="adjy">上下</label><input type="range" id="adjy" min="-10" max="10" step="0.1" value="0"><output id="adjyv" for="adjy">0</output>
+<label for="adjs">拡大</label><input type="range" id="adjs" min="90" max="110" step="0.1" value="100"><output id="adjsv" for="adjs">100%</output>
+<label for="adjr">回転</label><input type="range" id="adjr" min="-10" max="10" step="0.1" value="0"><output id="adjrv" for="adjr">0°</output>
+</div>
+<button class="btn" id="adjrst" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">リセット</button>
+</details>
 <h2>輪郭の変化</h2>
 <figure><canvas id="co"></canvas><figcaption>白の点線がBefore、ピンクの線がAfterの輪郭です</figcaption></figure>
 <h2>数値の変化</h2>
@@ -158,8 +175,11 @@ h2{font-size:22px;margin:22px 0 6px}
 #mod div{background:var(--bg);border-radius:16px;padding:14px;max-width:560px;width:100%}
 #mod img{width:100%;border-radius:10px;display:block}
 #mod p{font-size:14px;margin:8px 0}
+#mod .mopt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px}
+#mod .mopt label{display:flex;align-items:center;gap:6px;font-size:15px}#mod .mopt input{width:20px;height:20px;accent-color:var(--ac);margin:0}
+#mod .mopt .seg{display:flex;gap:10px}#mod .mopt .seg[hidden]{display:none}
 </style>
-<div id="mod" hidden><div><img id="mimg" alt="レポート画像"><p id="msv">画像を長押ししても保存できます</p><button class="btn" id="sv">画像を保存する</button><button class="btn" id="mx" style="background:var(--soft);color:var(--ink)">閉じる</button></div></div>
+<div id="mod" hidden><div><img id="mimg" alt="レポート画像"><p class="mopt"><label><input type="checkbox" id="eyeHide">目元を隠す</label><span class="seg" id="eyeSeg" hidden><label><input type="radio" name="eyeM" value="bar" checked>帯</label><label><input type="radio" name="eyeM" value="blur">ぼかし</label></span></p><p id="msv">画像を長押ししても保存できます</p><button class="btn" id="sv">画像を保存する</button><button class="btn" id="mx" style="background:var(--soft);color:var(--ink)">閉じる</button></div></div>
 
 <style>
 .slot{display:grid;gap:6px;align-content:start}
@@ -314,15 +334,39 @@ function seg(g,a,b,col,w,dash){g.save();g.strokeStyle=col;g.lineWidth=w;g.setLin
 function poly(g,pts,col,w,dash){g.save();g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke();g.restore()}
 function dot(g,p,r,col){g.fillStyle=col;g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill()}
 
+// 表示の切り替え（中心線／眉／目／口角／輪郭／点）
+const VIS={mid:true,brow:true,eye:true,mouth:true,oval:true,pts:true};
+// 目元を隠す帯：中心・角度・幅・高さ（その画像のピクセル座標）
+const faceBar=P=>{const a=P[33],b=P[263],w=Math.hypot(b.x-a.x,b.y-a.y);return {c:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},a:Math.atan2(b.y-a.y,b.x-a.x),w:w*1.5,h:w*0.5}};
+const bodyBar=P=>{const e1=P[2],e2=P[5],D=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),hw=Math.max(D(P[7],P[8]),D(P[0],P[7]),D(P[0],P[8]));
+ return {c:{x:(e1.x+e2.x)/2,y:(e1.y+e2.y)/2},a:D(e1,e2)>hw*0.3?Math.atan2(e2.y-e1.y,e2.x-e1.x):0,w:hw*1.05,h:hw*0.34}};
+const mapBars=(bs,s,ox,oy)=>(bs||[]).map(b=>({c:{x:b.c.x*s+ox,y:b.c.y*s+oy},a:b.a,w:b.w*s,h:b.h*s}));
+function hideEyes(g,bars,mode){
+ const W=g.canvas.width,H=g.canvas.height;
+ bars.forEach(b=>{
+  const cs=Math.cos(b.a),sn=Math.sin(b.a),hw=b.w/2,hh=b.h/2;
+  const pts=[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>({x:b.c.x+x*cs-y*sn,y:b.c.y+x*sn+y*cs}));
+  g.save();g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();
+  if(mode==='blur'){
+   g.clip();const pad=b.h*0.6,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+   const x0=Math.max(0,Math.floor(Math.min(...xs)-pad)),y0=Math.max(0,Math.floor(Math.min(...ys)-pad)),x1=Math.min(W,Math.ceil(Math.max(...xs)+pad)),y1=Math.min(H,Math.ceil(Math.max(...ys)+pad)),sw=x1-x0,sh=y1-y0;
+   if(sw>1&&sh>1){const k=Math.max(2,b.h/4),t=document.createElement('canvas');t.width=Math.max(1,Math.round(sw/k));t.height=Math.max(1,Math.round(sh/k));
+    const tg=t.getContext('2d');tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(g.canvas,x0,y0,sw,sh,0,0,t.width,t.height);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(t,0,0,t.width,t.height,x0,y0,sw,sh)}
+  }else{g.fillStyle='#111';g.fill()}
+  g.restore();
+ });
+}
 function drawFace(cv,d,M){
  cv.width=d.c.width;cv.height=d.c.height;const g=cv.getContext('2d'),P=d.P,F=M.F,k=Math.max(cv.width,cv.height)/700;
  g.drawImage(d.c,0,0);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,cv.width,cv.height);
- g.fillStyle='rgba(255,255,255,.6)';P.forEach(p=>g.fillRect(p.x-k*.7,p.y-k*.7,k*1.4,k*1.4));
- poly(g,OVAL.map(i=>P[i]),'rgba(255,255,255,.95)',2*k);
+ cv.eyeBars=[faceBar(P)];
+ if(VIS.pts){g.fillStyle='rgba(255,255,255,.6)';P.forEach(p=>g.fillRect(p.x-k*.7,p.y-k*.7,k*1.4,k*1.4))}
+ if(VIS.oval)poly(g,OVAL.map(i=>P[i]),'rgba(255,255,255,.95)',2*k);
  const H=Math.hypot(P[10].x-P[152].x,P[10].y-P[152].y)*0.72;
- seg(g,{x:F.m.x-F.u.x*H,y:F.m.y-F.u.y*H},{x:F.m.x+F.u.x*H,y:F.m.y+F.u.y*H},'#ff4f8b',3*k);
- [[av(P,BA),av(P,BB)],[av(P,EA),av(P,EB)],[P[61],P[291]]].forEach(([a,b])=>{
-  const c={x:(a.x+b.x)/2,y:(a.y+b.y)/2},W=Math.hypot(a.x-b.x,a.y-b.y)*0.68;
+ if(VIS.mid)seg(g,{x:F.m.x-F.u.x*H,y:F.m.y-F.u.y*H},{x:F.m.x+F.u.x*H,y:F.m.y+F.u.y*H},'#ff4f8b',3*k);
+ [[av(P,BA),av(P,BB),'brow'],[av(P,EA),av(P,EB),'eye'],[P[61],P[291],'mouth']].forEach(([a,b,key])=>{
+  if(!VIS[key])return;const c={x:(a.x+b.x)/2,y:(a.y+b.y)/2},W=Math.hypot(a.x-b.x,a.y-b.y)*0.68;
   seg(g,{x:c.x-F.n.x*W,y:c.y-F.n.y*W},{x:c.x+F.n.x*W,y:c.y+F.n.y*W},'rgba(255,255,255,.9)',1.6*k,[6*k,5*k]);
   seg(g,a,b,'#ffd23f',2.6*k);dot(g,a,4*k,'#ffd23f');dot(g,b,4*k,'#ffd23f');
  });
@@ -353,7 +397,7 @@ function render1(){
  $('#n1').textContent=(cand[1]<0.5?'大きな左右差は出ていません。':`いちばん差が出ているのは「${cand[0]}」です。`)+(MS&&MS.score<M.score-3?`笑顔になるとスコアが${M.score-MS.score}下がるので、表情を作るときの筋肉の使い方に左右差がありそうです。`:'')+(M.angA<0&&M.angB<0?'真顔で両方の口角が下向きなので、口角まわりのケアがポイントになりそうです。':'')+(smTxt?' 笑顔では'+smTxt.replace(/です$|ます$/,'ます')+'。':'')+' 数値は写真の角度や表情で変わるので、毎回同じ条件で撮って比べてください。';
  rep1Lines.repCanvas=cv2?sideBy(cv1,cv2):cv1;
 }
-function sideBy(a,b){const h=600,c=document.createElement('canvas'),wa=a.width*h/a.height,wb=b.width*h/b.height;c.width=wa+wb+10;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,h);g.drawImage(a,0,0,wa,h);g.drawImage(b,wa+10,0,wb,h);return c}
+function sideBy(a,b){const h=600,c=document.createElement('canvas'),wa=a.width*h/a.height,wb=b.width*h/b.height;c.width=wa+wb+10;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,h);g.drawImage(a,0,0,wa,h);g.drawImage(b,wa+10,0,wb,h);c.eyeBars=[...mapBars(a.eyeBars,wa/a.width,0,0),...mapBars(b.eyeBars,wb/b.width,wa+10,0)];return c}
 
 function sim(Ps,Pt){
  const I=[33,133,362,263,10,151,9,8,168,6,197,195,5,4];let sx=0,sy=0,tx=0,ty=0;
@@ -363,19 +407,38 @@ function sim(Ps,Pt){
 }
 const ap=(T,p)=>({x:T.cr*p.x-T.ci*p.y+T.ex,y:T.ci*p.x+T.cr*p.y+T.ey});
 let T=null,rep2Lines=[],lastRep=null;
+// 位置の微調整：Afterの重ね合わせ（T）に、上下・左右・拡大・回転を足す。見た目だけで数値の計算には使わない
+let adjFor=[null,null];
+function adjT(){
+ const B0=B[0],pv=av(B0.P,MID),s=$('#adjs').value/100,r=$('#adjr').value*Math.PI/180,dx=$('#adjx').value/100*B0.c.width,dy=$('#adjy').value/100*B0.c.width;
+ const ur=s*Math.cos(r),ui=s*Math.sin(r),ux=pv.x-(ur*pv.x-ui*pv.y)+dx,uy=pv.y-(ui*pv.x+ur*pv.y)+dy;
+ return {cr:ur*T.cr-ui*T.ci,ci:ur*T.ci+ui*T.cr,ex:ur*T.ex-ui*T.ey+ux,ey:ui*T.ex+ur*T.ey+uy};
+}
+function adjLabels(){
+ const x=+$('#adjx').value,y=+$('#adjy').value,s=+$('#adjs').value,r=+$('#adjr').value;
+ $('#adjxv').textContent=x?`${x>0?'右':'左'}へ${f1(x)}%`:'0';$('#adjyv').textContent=y?`${y>0?'下':'上'}へ${f1(y)}%`:'0';
+ $('#adjsv').textContent=s.toFixed(1)+'%';$('#adjrv').textContent=r?`${r>0?'右':'左'}回り${f1(r)}°`:'0°';
+}
+function resetAdj(){$('#adjx').value=0;$('#adjy').value=0;$('#adjs').value=100;$('#adjr').value=0;adjLabels()}
 function drawSlide(){
- if(!B||!A)return;const cv=$('#cs'),g=cv.getContext('2d');cv.width=B[0].c.width;cv.height=B[0].c.height;
+ if(!B||!A)return;const cv=$('#cs'),g=cv.getContext('2d'),Tv=adjT();cv.width=B[0].c.width;cv.height=B[0].c.height;
  g.drawImage(B[0].c,0,0);const x=cv.width*$('#rng').value/100,k=cv.width/700;
- g.save();g.beginPath();g.rect(x,0,cv.width-x,cv.height);g.clip();g.setTransform(T.cr,T.ci,-T.ci,T.cr,T.ex,T.ey);g.drawImage(A[0].c,0,0);g.restore();
+ g.save();g.beginPath();g.rect(x,0,cv.width-x,cv.height);g.clip();g.setTransform(Tv.cr,Tv.ci,-Tv.ci,Tv.cr,Tv.ex,Tv.ey);g.drawImage(A[0].c,0,0);g.restore();
+ cv.eyeBars=[faceBar(B[0].P),faceBar(A[0].P.map(p=>ap(Tv,p)))];
  seg(g,{x,y:0},{x,y:cv.height},'#fff',3*k);
  g.font=`700 ${22*k}px sans-serif`;g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=6*k;
  g.fillText('Before',12*k,34*k);g.textAlign='right';g.fillText('After',cv.width-12*k,34*k);
 }
-function render2(){
- if(!B||!A)return;$('#r2').hidden=false;const B0=B[0],A0=A[0];T=sim(A0.P,B0.P);drawSlide();
- const cv=$('#co'),g=cv.getContext('2d'),k=Math.max(B0.c.width,B0.c.height)/700;cv.width=B0.c.width;cv.height=B0.c.height;
+function drawCo(){
+ if(!B||!A)return;const B0=B[0],A0=A[0],Tv=adjT(),cv=$('#co'),g=cv.getContext('2d'),k=Math.max(B0.c.width,B0.c.height)/700;cv.width=B0.c.width;cv.height=B0.c.height;
  g.drawImage(B0.c,0,0);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,0,cv.width,cv.height);
- poly(g,OVAL.map(i=>B0.P[i]),'#fff',2.5*k,[7*k,6*k]);poly(g,OVAL.map(i=>ap(T,A0.P[i])),'#ff4f8b',3*k);
+ poly(g,OVAL.map(i=>B0.P[i]),'#fff',2.5*k,[7*k,6*k]);poly(g,OVAL.map(i=>ap(Tv,A0.P[i])),'#ff4f8b',3*k);
+ cv.eyeBars=[faceBar(B0.P)];
+}
+function render2(){
+ if(!B||!A)return;$('#r2').hidden=false;const B0=B[0],A0=A[0];T=sim(A0.P,B0.P);
+ if(adjFor[0]!==B||adjFor[1]!==A){adjFor=[B,A];resetAdj()}
+ drawSlide();drawCo();
  const avgM=arr=>{const ms=arr.map(measure),m=k=>ms.reduce((s,x)=>s+x[k],0)/ms.length;return {ms,score:Math.round(m('score')),jawW:m('jawW'),area:m('area'),ang:ms.reduce((s,x)=>s+(x.angA+x.angB)/2,0)/ms.length,mouth:ms.reduce((s,x)=>s+Math.abs(x.mouth),0)/ms.length}};
  const mb=avgM(B),ma=avgM(A);
  $('#w2').innerHTML=[...mb.ms,...ma.ms].map(yawWarn).find(x=>x)||'';
@@ -402,16 +465,21 @@ function render2(){
 }
 
 function today(){const d=new Date();return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`}
+let lastArgs=null;
 function report(src,title,lines){
+ lastArgs=[src,title,lines];
  const W=1080,s=W/src.width,h=Math.round(src.height*s),c=document.createElement('canvas');
  c.width=W;c.height=150+h+60+lines.length*54+80;const g=c.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#7d1f43';g.fillRect(0,0,W,150);
  g.fillStyle='#fff';g.font='700 50px "Zen Maru Gothic",sans-serif';g.fillText(title,48,78);
  const nm=$('#nm').value.trim();g.font='28px "Zen Kaku Gothic New",sans-serif';g.fillText((nm?nm+' 様　':'')+today(),48,122);
- g.drawImage(src,0,150,W,h);g.fillStyle='#24161b';g.font='34px "Zen Kaku Gothic New",sans-serif';
+ g.drawImage(src,0,150,W,h);
+ const hide=$('#eyeHide').checked,bars=mapBars(src.eyeBars,s,0,150);
+ if(hide)hideEyes(g,bars,document.querySelector('input[name=eyeM]:checked').value);
+ g.fillStyle='#24161b';g.font='34px "Zen Kaku Gothic New",sans-serif';
  lines.forEach((t,i)=>g.fillText(t,48,150+h+70+i*54));
  g.fillStyle='#8a7079';g.font='24px "Zen Kaku Gothic New",sans-serif';g.fillText('AIが写真から顔の点を読み取って算出した目安の数値です',48,c.height-40);
- lastRep=null;c.toBlob(b=>{lastRep=b},'image/jpeg',0.92);$('#msv').textContent='画像を長押ししても保存できます';$('#mimg').src=c.toDataURL('image/jpeg',0.9);$('#mod').hidden=false;
+ lastRep=null;c.toBlob(b=>{lastRep=b},'image/jpeg',0.92);$('#msv').textContent=hide&&!bars.length?'目元の位置が見つかりませんでした':'画像を長押ししても保存できます';$('#mimg').src=c.toDataURL('image/jpeg',0.9);$('#mod').hidden=false;
 }
 
 function thumb(l,file){const u=file instanceof HTMLCanvasElement?file.toDataURL('image/jpeg',0.7):URL.createObjectURL(file);l.style.backgroundImage=`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(${u})`;l.classList.add('has')}
@@ -429,6 +497,9 @@ $('#f3').addEventListener('change',e=>pickMany(e.target,$('#l3'),d=>{B=d;render2
 $('#f4').addEventListener('change',e=>pickMany(e.target,$('#l4'),d=>{A=d;render2()}));
 $('#flip').addEventListener('change',()=>{render1();render2()});
 $('#rng').addEventListener('input',drawSlide);
+['#adjx','#adjy','#adjs','#adjr'].forEach(id=>$(id).addEventListener('input',()=>{adjLabels();drawSlide();drawCo()}));
+$('#adjrst').addEventListener('click',()=>{resetAdj();drawSlide();drawCo()});
+$('#lay1').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;VIS[k]=!VIS[k];b.setAttribute('aria-pressed',VIS[k]);render1()});
 // ===== body =====
 let pl=null,plErr='';
 const PC=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
@@ -491,7 +562,7 @@ function maskCanvas(d,rgba,edge){
 }
 function wline(g,o,col,k,txt){if(!o)return;seg(g,{x:o.x0,y:o.y},{x:o.x1,y:o.y},col,3*k);dot(g,{x:o.x0,y:o.y},4*k,col);dot(g,{x:o.x1,y:o.y},4*k,col);if(txt){g.font=`700 ${15*k}px sans-serif`;g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=4*k;g.fillText(txt,o.x1+6*k,o.y+5*k);g.shadowBlur=0}}
 function drawFront(cv,d,M){
- cv.width=d.c.width;cv.height=d.c.height;const g=cv.getContext('2d'),P=d.P,k=Math.max(cv.width,cv.height)/900;
+ cv.width=d.c.width;cv.height=d.c.height;const g=cv.getContext('2d'),P=d.P,k=Math.max(cv.width,cv.height)/900;cv.eyeBars=[bodyBar(P)];
  g.drawImage(d.c,0,0);if(d.mask)g.drawImage(maskCanvas(d,[255,79,139,70],false),0,0,cv.width,cv.height);
  PC.forEach(([a,b])=>seg(g,P[a],P[b],'rgba(255,255,255,.85)',2*k));
  [[P[11],P[12]],[P[23],P[24]]].forEach(([a,b])=>{const c={x:(a.x+b.x)/2,y:(a.y+b.y)/2},W=Math.abs(a.x-b.x)*0.8;seg(g,{x:c.x-W,y:c.y},{x:c.x+W,y:c.y},'rgba(255,255,255,.9)',1.6*k,[6*k,5*k]);seg(g,a,b,'#ffd23f',3*k);dot(g,a,5*k,'#ffd23f');dot(g,b,5*k,'#ffd23f')});
@@ -499,7 +570,7 @@ function drawFront(cv,d,M){
  wline(g,M.waist,'#7ee0ff',k,'W');wline(g,M.hip,'#7ee0ff',k,'H');wline(g,M.thL,'#b6ff7e',k);wline(g,M.thR,'#b6ff7e',k);
 }
 function drawSide(cv,d,M){
- cv.width=d.c.width;cv.height=d.c.height;const g=cv.getContext('2d'),k=Math.max(cv.width,cv.height)/900;
+ cv.width=d.c.width;cv.height=d.c.height;const g=cv.getContext('2d'),k=Math.max(cv.width,cv.height)/900;cv.eyeBars=[bodyBar(d.P)];
  g.drawImage(d.c,0,0);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(0,0,cv.width,cv.height);
  seg(g,{x:M.A.x,y:M.E.y-M.Ht*0.12},{x:M.A.x,y:M.A.y+M.Ht*0.03},'rgba(255,255,255,.95)',2*k,[8*k,6*k]);
  const pts=[M.E,M.S,M.H,M.K,M.A];
@@ -539,7 +610,7 @@ function render3(){
 function render4(){
  if(!BBf||!BA2)return;$('#r4').hidden=false;const B0=BBf[0],A0=BA2[0];
  const I=[11,12,23,24];const Tb=(()=>{let sx=0,sy=0,tx=0,ty=0;I.forEach(i=>{sx+=A0.P[i].x;sy+=A0.P[i].y;tx+=B0.P[i].x;ty+=B0.P[i].y});sx/=4;sy/=4;tx/=4;ty/=4;let a=0,b=0,q=0;I.forEach(i=>{const x=A0.P[i].x-sx,y=A0.P[i].y-sy,X=B0.P[i].x-tx,Y=B0.P[i].y-ty;a+=x*X+y*Y;b+=x*Y-y*X;q+=x*x+y*y});const cr=a/q,ci=b/q;return {cr,ci,ex:tx-(cr*sx-ci*sy),ey:ty-(ci*sx+cr*sy)}})();
- const cv=$('#co2'),g=cv.getContext('2d');cv.width=B0.c.width;cv.height=B0.c.height;
+ const cv=$('#co2'),g=cv.getContext('2d');cv.width=B0.c.width;cv.height=B0.c.height;cv.eyeBars=[bodyBar(B0.P)];
  g.drawImage(B0.c,0,0);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,cv.width,cv.height);
  if(A0.mask){g.save();g.setTransform(Tb.cr,Tb.ci,-Tb.ci,Tb.cr,Tb.ex,Tb.ey);g.drawImage(maskCanvas(A0,[255,79,139,110],false),0,0,A0.c.width,A0.c.height);g.drawImage(maskCanvas(A0,[255,79,139,255],true),0,0,A0.c.width,A0.c.height);g.restore()}
  if(B0.mask)g.drawImage(maskCanvas(B0,[255,255,255,255],true),0,0,cv.width,cv.height);
@@ -577,6 +648,8 @@ $('#t1').addEventListener('click',()=>tab(1));$('#t2').addEventListener('click',
 $('#rep1').addEventListener('click',()=>report(rep1Lines.repCanvas,'AIフェイス分析',rep1Lines));
 $('#rep2').addEventListener('click',()=>{const a=$('#cs'),b=$('#co');report(sideBy(a,b),'AIフェイス分析 Before / After',rep2Lines)});
 $('#mx').addEventListener('click',()=>{$('#mod').hidden=true});
+$('#eyeHide').addEventListener('change',()=>{$('#eyeSeg').hidden=!$('#eyeHide').checked;if(lastArgs)report(...lastArgs)});
+document.querySelectorAll('input[name=eyeM]').forEach(r=>r.addEventListener('change',()=>{if(lastArgs)report(...lastArgs)}));
 $('#sv').addEventListener('click',async()=>{
  const m=$('#msv');
  if(!lastRep){m.textContent='画像を準備中です。もう一度押してください';return}
