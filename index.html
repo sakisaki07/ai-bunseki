@@ -2,13 +2,14 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AIフェイス＆ボディ分析</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AI分析"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16100f);--ink:light-dark(#24161b,#f4e9ec);--mute:light-dark(#6e5a62,#b9a3ab);--ac:light-dark(#b02a5b,#ff7aa6);--deep:#7d1f43;--soft:light-dark(#f8eaf0,#2a1b21);--line:light-dark(#ead6de,#3d2a31)}
+:root{color-scheme:light dark;--bg:light-dark(#FFF5F9,#1E1A1C);--ink:light-dark(#1E1A1C,#FFFFFF);--mute:light-dark(#5A4650,#E3CFD8);--ac:#E62E7B;--acd:#A8195A;--deep:#8A1C52;--soft:light-dark(#F8C8DA,#3A2030);--line:#C9A24B;--gold:#C9A24B;--card:light-dark(#FFFFFF,#2A1B22);--edge:light-dark(#1E1A1C,#000000)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;line-height:1.1;margin:0;font-weight:400}
+.big{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
 button,input{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -17,19 +18,19 @@ header{background:var(--deep);color:#fff;padding:28px 18px 24px}
 header>div,main{max-width:760px;margin:0 auto}
 header h1{font-size:clamp(32px,8vw,46px)}
 header p{margin:10px 0 0;opacity:.9;font-size:15px}
-.gbtn{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;min-height:40px;padding:0 16px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
-#gNote{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 8px 10px 14px;border-radius:12px;border:2px solid var(--ac);background:var(--soft);font-size:14px;font-weight:700}
-#gNote[hidden]{display:none}#gNote .lnk2{flex:1;text-align:left;border:0;background:none;color:var(--ac);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0;font-size:15px}
+.gbtn{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;min-height:40px;padding:0 16px;border:2px solid #1E1A1C;border-radius:999px;background:#fff;color:#1E1A1C;box-shadow:0 4px 0 #1E1A1C;font-weight:700;font-size:15px;cursor:pointer}
+#gNote{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 8px 10px 14px;border-radius:16px;border:2px solid var(--ac);background:var(--soft);font-size:14px;font-weight:700}
+#gNote[hidden]{display:none}#gNote .lnk2{flex:1;text-align:left;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0;font-size:15px}
 #gNoteX{width:40px;height:40px;flex:none;border:0;border-radius:10px;background:none;color:var(--mute);font-size:22px;cursor:pointer}
 #guide{max-width:760px;margin:0 auto;padding:0 16px 60px}#guide[hidden]{display:none}
 .gtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--deep);color:#fff;margin:0 -16px 14px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
 .gtop h1{font-size:22px}.gback{min-height:40px;padding:0 14px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer;flex:none}
 #guide details{background:var(--soft);border-radius:14px;padding:4px 14px;margin:10px 0;font-size:15px}
-#guide summary{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;font-size:18px;padding:10px 0;min-height:44px}
+#guide summary{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-size:18px;padding:10px 0;min-height:44px}
 #guide details[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
-#guide h3{font-size:15px;margin:14px 0 4px;color:var(--ac)}#guide ul,#guide ol{margin:4px 0 8px;padding-left:1.3em}#guide li{margin:3px 0}#guide p{margin:6px 0}
+#guide h3{font-size:15px;margin:14px 0 4px;color:var(--ink);border-left:5px solid var(--ac);padding-left:8px;line-height:1.3}#guide ul,#guide ol{margin:4px 0 8px;padding-left:1.3em}#guide li{margin:3px 0}#guide p{margin:6px 0}
 #guide dl{margin:6px 0 10px}#guide dt{font-weight:700;margin-top:10px}#guide dd{margin:2px 0 0}
-.gpt{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.gpt{background:var(--card);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;border:1.5px solid var(--gold)}
 </style>
 <header><div><button type="button" class="gbtn" id="gOpen">📖 使い方ガイド</button><h1>AIフェイス＆ボディ分析</h1><p>顔の点を478個、からだの点を33個とって、左右差・姿勢・ビフォーアフターを数字で見ます。写真はこの端末の中だけで処理され、どこにも送られません。</p></div></header>
 <style>
@@ -42,11 +43,11 @@ main{padding:18px 16px 60px}
 .tabs button:nth-child(n+4){grid-column:span 3}
 @media (min-width:560px){.tabs{grid-template-columns:repeat(5,1fr)}.tabs button,.tabs button:nth-child(n+4){grid-column:span 1}}
 .opts{display:grid;gap:10px;margin-bottom:14px}.opts[hidden]{display:none}
-.opts input[type=text]{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.opts input[type=text]{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}.chk input{width:20px;height:20px;accent-color:var(--ac)}
 .tip{font-size:13px;color:var(--mute);margin:0 0 12px}
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pick{position:relative;display:grid;place-items:center;text-align:center;min-height:120px;border:2px dashed var(--ac);border-radius:16px;padding:12px;font-weight:700;color:var(--ac);cursor:pointer;background-size:cover;background-position:center;overflow:hidden}
+.pick{position:relative;display:grid;place-items:center;text-align:center;min-height:120px;border:2px dashed var(--ac);border-radius:18px;padding:12px;font-weight:700;color:var(--ink);background-color:var(--card);cursor:pointer;background-size:cover;background-position:center;overflow:hidden}
 .pick.has{border-style:solid;color:#fff;text-shadow:0 1px 4px #000}
 .pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .pick small{display:block;font-weight:400;font-size:12px}
@@ -66,7 +67,7 @@ main{padding:18px 16px 60px}
 <style>
 .res{margin-top:18px}
 .score{display:flex;align-items:flex-end;gap:14px;padding:18px;border-radius:18px;background:var(--soft)}
-.score .big{font-size:64px;color:var(--ac)}.score>p{flex:1}
+.score .big{font-size:64px;color:var(--ink)}.score>p{flex:1}
 .score p{margin:0;font-size:14px;color:var(--mute)}
 .warn{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#fff3cd;color:#6b4e00;font-size:14px}
 .cvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
@@ -82,7 +83,7 @@ summary{cursor:pointer;min-height:32px}.note p{margin:8px 0 0}
 .btn{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
 h2{font-size:22px;margin:22px 0 6px}
 .lay{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 -4px}
-.lay button{min-height:36px;padding:0 12px;border:1.5px solid var(--ac);border-radius:999px;background:var(--bg);color:var(--ac);font-weight:700;font-size:14px;cursor:pointer}
+.lay button{min-height:36px;padding:0 12px;border:2px solid var(--edge);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
 .lay button[aria-pressed=true]{background:var(--ac);color:#fff}
 </style>
 <section id="p1">
@@ -114,7 +115,7 @@ h2{font-size:22px;margin:22px 0 6px}
 .ch small{color:var(--mute);font-size:12px}
 .adj summary small{font-size:12px;color:var(--mute);margin-left:4px}
 .adjg{display:grid;grid-template-columns:2.6em minmax(0,1fr) 5.2em;gap:2px 8px;align-items:center;margin-top:8px}
-.adjg input{width:100%;height:44px;accent-color:var(--ac)}.adjg output{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}.up{color:#1c7a4a;font-weight:700}.dn{color:var(--ac);font-weight:700}
+.adjg input{width:100%;height:44px;accent-color:var(--ac)}.adjg output{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}.up{color:#1c7a4a;font-weight:700}.dn{color:light-dark(#8A1C52,#FF9CC4);font-weight:700}
 </style>
 <section id="p2" hidden>
 <div class="picks">
@@ -274,13 +275,13 @@ h2{font-size:22px;margin:22px 0 6px}
 <style>
 .mbi{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0 10px}.mbi[hidden]{display:none}.mbi p{margin:0;font-weight:700}.mbi .ghost{margin-top:8px}
 .lnk{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:4px 0;min-height:32px;cursor:pointer}
-.bk{display:grid;gap:8px;margin-bottom:12px;padding:14px;border-radius:16px;border:2px solid var(--ac);background:var(--soft)}
+.bk{display:grid;gap:8px;margin-bottom:12px;padding:14px;border-radius:18px;border:2px solid var(--gold);background:var(--soft)}
 .bk .btn{margin:0}
-.bk2{position:relative;display:grid;place-items:center;background:var(--bg)!important;color:var(--ac)!important;border:1.5px solid var(--ac)!important}
+.bk2{position:relative;display:grid;place-items:center;background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--edge)!important;box-shadow:0 4px 0 var(--edge)!important}
 .bk2 input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .bkl{margin:0;font-size:13px;color:var(--mute);text-align:center}
 .fl{display:grid;gap:4px;font-size:14px;font-weight:700;margin:0 0 10px}
-.fl select,.fl input,.fl textarea,#rcNew{width:100%;font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fl select,.fl input,.fl textarea,#rcNew{width:100%;font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1.5px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
 .rcm{display:grid;gap:0;margin:4px 0 12px;border-top:1px solid var(--line)}
 .rcm label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .rcm input{width:20px;height:20px;accent-color:var(--ac);margin:0}.rcm small{color:var(--mute);font-size:12px;display:block}
@@ -288,14 +289,14 @@ h2{font-size:22px;margin:22px 0 6px}
 .cons{background:var(--soft);border-radius:12px;padding:12px;color:var(--ink)!important;font-weight:700;margin:4px 0 6px}
 #rcMsg{font-size:14px;margin:8px 0 0}#rcMsg.err{color:#b3261e}
 .vis{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
-.vis h3{font-size:17px;margin:0 0 6px;font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif}
+.vis h3{font-size:17px;margin:0 0 6px;font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif}
 .vis .k{font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 2px}
 .vis ul{margin:0;padding:0;list-style:none;font-size:14px}.vis li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
 .vis li span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .vis .memo{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap;margin:0}
 .vis .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.vis .acts button,.ghost{min-height:44px;border-radius:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--ac);background:var(--bg);color:var(--ac)}
-.vis .acts .del,.ghost.del{border-color:var(--line);color:var(--mute)}
+.vis .acts button,.ghost{min-height:44px;border-radius:999px;font-weight:700;cursor:pointer;border:2px solid var(--edge);background:var(--card);color:var(--ink)}
+.vis .acts .del,.ghost.del{border-color:var(--mute);color:var(--mute)}
 .ghost{width:100%;margin-top:14px}
 </style>
 <section id="p5" hidden>
@@ -392,18 +393,18 @@ h2{font-size:22px;margin:22px 0 6px}
 
 <style>
 .slot{display:grid;gap:6px;align-content:start}
-.cam{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1.5px solid var(--ac);border-radius:12px;background:var(--bg);color:var(--ac);font-weight:700;font-size:14px;cursor:pointer;padding:4px 8px}
+.cam{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:2px solid var(--edge);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;padding:4px 8px}
 .cam svg{width:18px;height:18px;flex:none}
 #cam{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:flex;flex-direction:column}
 #cam[hidden]{display:none}
 .ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
-.ctop b{font-family:"Zen Maru Gothic",sans-serif;font-size:17px}
+.ctop b{font-family:"Mochiy Pop One",sans-serif;font-size:17px}
 #cam button{font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
 #camx{background:rgba(255,255,255,.16);color:#fff}
 #cstage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;position:relative}
 #ccue{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:22px;padding:16px 28px;text-align:center;pointer-events:none;min-width:60%}
 #ccue[hidden]{display:none}
-#ccueT{display:block;font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;font-size:clamp(34px,11vw,56px);line-height:1.2;white-space:nowrap}
+#ccueT{display:block;font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-size:clamp(34px,11vw,56px);line-height:1.2;white-space:nowrap}
 .cuebar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:12px}.cuebar[hidden]{display:none}.cuebar i{display:block;height:100%;width:0;background:#5be38a}
 .csnd{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}.csnd[hidden]{display:none}.csnd input{width:22px;height:22px;accent-color:#5be38a;margin:0}
 #cbox{position:relative;overflow:hidden;border-radius:14px;width:100%;height:100%}
@@ -412,7 +413,7 @@ h2{font-size:22px;margin:22px 0 6px}
 #cflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
 #cflash.on{opacity:.75;transition:none}
 .cbot{padding:10px 14px 16px;display:grid;gap:8px}
-#cmsg{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;font-size:20px;line-height:1.35;min-height:2.7em;text-align:center;display:grid;place-items:center}
+#cmsg{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-size:20px;line-height:1.35;min-height:2.7em;text-align:center;display:grid;place-items:center}
 #cmsg.ok{color:#5be38a}#cmsg.err{color:#ffb3b3;font-size:16px}
 .cprog{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}.cprog i{display:block;height:100%;width:0;background:#5be38a}
 #cchk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:26px}
@@ -422,6 +423,32 @@ h2{font-size:22px;margin:22px 0 6px}
 #camsw{background:rgba(255,255,255,.16);color:#fff}
 #camgo{background:var(--ac);color:#fff}
 #cam button:disabled{opacity:.45}
+</style>
+<style>
+/* ポップテーマ：締め色の枠・ゴールドのふち・チェック柄・キラキラ */
+header{position:relative;border-bottom:3px solid var(--gold);margin-bottom:12px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-15px;height:12px;background:repeating-conic-gradient(#1E1A1C 0 25%,#fff 0 50%) 0 0/12px 12px}
+.gtop{border-bottom:3px solid var(--gold)}
+h2::before,header h1::after{content:"";display:inline-block;width:.8em;height:.8em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F3D98B'/%3E%3Cstop offset='1' stop-color='%23A8812F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 0C12.9 8.2 15.8 11.1 24 12C15.8 12.9 12.9 15.8 12 24C11.1 15.8 8.2 12.9 0 12C8.2 11.1 11.1 8.2 12 0Z' fill='url(%23g)'/%3E%3C/svg%3E") center/contain no-repeat;flex:none}
+h2::before{margin-right:.35em;vertical-align:-.04em}
+h2::after{content:"";display:inline-block;width:.45em;height:.45em;margin-left:.2em;vertical-align:.7em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F3D98B'/%3E%3Cstop offset='1' stop-color='%23A8812F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 0C12.9 8.2 15.8 11.1 24 12C15.8 12.9 12.9 15.8 12 24C11.1 15.8 8.2 12.9 0 12C8.2 11.1 11.1 8.2 12 0Z' fill='url(%23g)'/%3E%3C/svg%3E") center/contain no-repeat}
+header h1::after{width:.55em;height:.55em;margin-left:.15em;vertical-align:.55em}
+.vis h3,.ctop b,#ccueT,#guide summary,.gtop h1{font-weight:400}
+#status,.tabs,.seg2,.score,.note,.vis,.mbi,#guide details,.cons{border:1.5px solid var(--gold)}
+#status.err{border-color:#8a1010}
+.score,.note,.mbi,#guide details,.vis{border-radius:18px}
+.btn,.tabs button.on,.seg2 button.on,.lay button[aria-pressed=true],#camgo{background:var(--ac);color:#fff;box-shadow:0 4px 0 var(--acd),inset 0 2px 0 rgba(255,255,255,.35)}
+.btn{border-radius:999px;font-weight:800;letter-spacing:.02em}
+.tabs button,.seg2 button{border-radius:999px}
+.lay button,.vis .acts button,.ghost,.cam{box-shadow:0 4px 0 var(--edge)}
+.lay button[aria-pressed=true]{border-color:var(--edge)}
+.gback{background:#fff!important;color:#1E1A1C!important;border:2px solid #1E1A1C!important;box-shadow:0 3px 0 #1E1A1C}
+.btn,.tabs button,.seg2 button,.lay button,.vis .acts button,.ghost,.cam,.gbtn,.gback,.bk2,#camgo{transition:transform .08s,box-shadow .08s}
+.btn:active,.tabs button.on:active,.seg2 button.on:active,.lay button:active,.vis .acts button:active,.ghost:active,.cam:active,.gbtn:active,.gback:active,#camgo:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.btn:active,#camgo:active{box-shadow:0 1px 0 var(--acd)}
+.ch,.row span,.rcm b,.vis li span:last-child{font-variant-numeric:tabular-nums}
+#mod div{border:2px solid var(--gold)}
+.ba{border-top:2px solid var(--gold)}
 </style>
 <div id="cam" hidden role="dialog" aria-modal="true" aria-labelledby="camt">
 <div class="ctop"><b id="camt">カメラ</b><button id="camx">閉じる</button></div>
@@ -736,22 +763,38 @@ function render2(){
 }
 
 function today(){const d=new Date();return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`}
+// レポート画像の飾り（ポップテーマ）：ベリーの帯・ゴールドの線・白黒チェック・キラキラ・ゴールドのふち
+const RP={bg:'#FFF5F9',ink:'#1E1A1C',mute:'#5A4650',deep:'#8A1C52',pink:'#E62E7B',baby:'#F8C8DA',gold:'#C9A24B',g1:'#F3D98B',g2:'#A8812F',FH:'"Mochiy Pop One",sans-serif',FB:'"M PLUS Rounded 1c",sans-serif'};
+function sparkle(g,x,y,r){const gr=g.createLinearGradient(x-r,y-r,x+r,y+r);gr.addColorStop(0,RP.g1);gr.addColorStop(1,RP.g2);const q=r*0.18;
+ g.save();g.fillStyle=gr;g.beginPath();g.moveTo(x,y-r);g.quadraticCurveTo(x+q,y-q,x+r,y);g.quadraticCurveTo(x+q,y+q,x,y+r);g.quadraticCurveTo(x-q,y+q,x-r,y);g.quadraticCurveTo(x-q,y-q,x,y-r);g.closePath();g.fill();g.restore()}
+function repHead(g,W,H,title,sub){
+ g.fillStyle=RP.bg;g.fillRect(0,0,W,H);g.fillStyle=RP.deep;g.fillRect(0,0,W,134);g.fillStyle=RP.gold;g.fillRect(0,134,W,4);
+ for(let x=0,i=0;x<W;x+=12,i++){g.fillStyle=i%2?'#fff':RP.ink;g.fillRect(x,138,12,6);g.fillStyle=i%2?RP.ink:'#fff';g.fillRect(x,144,12,6)}
+ g.fillStyle='#fff';g.font=`50px ${RP.FH}`;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(title,48,76);
+ const tw=Math.min(g.measureText(title).width,W-150);sparkle(g,48+tw+34,46,20);sparkle(g,48+tw+62,22,10);
+ g.font=`28px ${RP.FB}`;g.fillStyle='#fff';g.fillText(sub,48,118)}
+function repFrame(g,W,H){g.strokeStyle=RP.gold;g.lineWidth=4;g.strokeRect(8,8,W-16,H-16);sparkle(g,W-30,H-30,12)}
+// 画像に描く前に、使う文字のフォントを読み込んでおく（読み込めなくても2.5秒で先に進む）
+function fontsFor(specs){if(!document.fonts||!document.fonts.load)return Promise.resolve();return Promise.race([Promise.all(specs.map(([f,t])=>document.fonts.load(f,t||'あ').catch(()=>{}))),new Promise(r=>setTimeout(r,2500))])}
+fontsFor([[`22px ${RP.FB}`,'0123456789.-−+%秒°口角の上がり量（）顔の右左・前後BeforeAfter初回比回目'],[`700 22px ${RP.FB}`,'0123456789.-−+%秒°口角の上がり量（）顔の右左・前後BeforeAfter'],[`26px ${RP.FH}`,'AIフェイス分析ボディ表情の動き来店記録チェック測定結果施術者の所見 Before / After']]);
 let lastArgs=null;
 function report(src,title,lines,foot){
- lastArgs=[src,title,lines,foot];$('#mod .mopt').hidden=false;foot=foot||['AIが写真から顔の点を読み取って算出した目安の数値です'];
- const mg=document.createElement('canvas').getContext('2d');mg.font='34px "Zen Kaku Gothic New",sans-serif';
+ lastArgs=[src,title,lines,foot];$('#mod .mopt').hidden=false;const ft=foot||['AIが写真から顔の点を読み取って算出した目安の数値です'];
+ fontsFor([[`50px ${RP.FH}`,title],[`34px ${RP.FB}`,lines.join('')+$('#nm').value+today()+' 様　'],[`24px ${RP.FB}`,ft.join('')]]).then(()=>{if(lastArgs&&lastArgs[0]===src&&lastArgs[1]===title)drawReport(src,title,lines,ft)});
+}
+function drawReport(src,title,lines,foot){
+ const mg=document.createElement('canvas').getContext('2d');mg.font='34px "M PLUS Rounded 1c",sans-serif';
  const wl=[];lines.forEach(t=>{let cur='';for(const ch of t){if(cur&&!'）)。、・°%'.includes(ch)&&mg.measureText(cur+ch).width>1080-96){wl.push(cur);cur='　'+ch}else cur+=ch}wl.push(cur)});lines=wl;
  const W=1080,s=W/src.width,h=Math.round(src.height*s),c=document.createElement('canvas');
  c.width=W;c.height=150+h+60+lines.length*54+80+(foot.length-1)*34;const g=c.getContext('2d');
- g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#7d1f43';g.fillRect(0,0,W,150);
- g.fillStyle='#fff';g.font='700 50px "Zen Maru Gothic",sans-serif';g.fillText(title,48,78);
- const nm=$('#nm').value.trim();g.font='28px "Zen Kaku Gothic New",sans-serif';g.fillText((nm?nm+' 様　':'')+today(),48,122);
+ const nm=$('#nm').value.trim();repHead(g,W,c.height,title,(nm?nm+' 様　':'')+today());
  g.drawImage(src,0,150,W,h);
  const hide=$('#eyeHide').checked,bars=mapBars(src.eyeBars,s,0,150);
  if(hide)hideEyes(g,bars,document.querySelector('input[name=eyeM]:checked').value);
- g.fillStyle='#24161b';g.font='34px "Zen Kaku Gothic New",sans-serif';
+ g.fillStyle=RP.gold;g.fillRect(0,150+h,W,4);
+ g.fillStyle=RP.ink;g.font=`34px ${RP.FB}`;
  lines.forEach((t,i)=>g.fillText(t,48,150+h+70+i*54));
- g.fillStyle='#8a7079';g.font='24px "Zen Kaku Gothic New",sans-serif';foot.forEach((t,i)=>g.fillText(t,48,c.height-40-(foot.length-1-i)*34));
+ g.fillStyle=RP.mute;g.font=`24px ${RP.FB}`;foot.forEach((t,i)=>g.fillText(t,48,c.height-40-(foot.length-1-i)*34));repFrame(g,W,c.height);
  lastRep=null;c.toBlob(b=>{lastRep=b},'image/jpeg',0.92);$('#msv').textContent=hide&&!bars.length?'目元の位置が見つかりませんでした':'画像を長押ししても保存できます';$('#mimg').src=c.toDataURL('image/jpeg',0.9);$('#mod').hidden=false;
 }
 
@@ -991,7 +1034,7 @@ function motionSummary(R){
 const C_R='#257de0',C_L='#f47230';
 function niceStep(r){const e=Math.pow(10,Math.floor(Math.log10(r/4))),m=r/4/e;return (m<1.5?1:m<3?2:m<7?5:10)*e}
 function motionChart(cv,series){
- const W=800,H=500,pl=64,pr=118,pb=50,F='"Zen Kaku Gothic New",sans-serif';cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const W=800,H=500,pl=64,pr=118,pb=50,F='"M PLUS Rounded 1c",sans-serif';cv.width=W;cv.height=H;const g=cv.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,W,H);
  // 凡例（入りきらなければ折り返す）
  g.font=`22px ${F}`;const leg=[];let lx=20,ly=70;series.forEach(s=>{const w=44+g.measureText(s.label).width+22;if(lx+w>W-10){lx=20;ly+=32}leg.push([s,lx,ly]);lx+=w});
@@ -1002,8 +1045,8 @@ function motionChart(cv,series){
  g.font=`22px ${F}`;g.fillStyle='#6e6e6e';g.textAlign='right';g.textBaseline='middle';
  for(let v=vmin;v<=vmax+1e-9;v+=st2){g.strokeStyle=Math.abs(v)<1e-9?'#bdbdbd':'#ececec';g.lineWidth=2;g.beginPath();g.moveTo(pl,Y(v));g.lineTo(W-pr,Y(v));g.stroke();g.fillText(`${+v.toFixed(1)}`,pl-12,Y(v))}
  g.textAlign='center';g.textBaseline='top';const ts=tmax>6?2:1;for(let s=0;s<=tmax+1e-9;s+=ts)g.fillText(s+'秒',X(s),H-pb+12);
- g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#24161b';g.font=`700 26px ${F}`;g.fillText('口角の上がり量（%）',20,36);
- g.font=`22px ${F}`;leg.forEach(([s,x,y])=>{g.strokeStyle=s.col;g.lineWidth=5;g.setLineDash(s.dash?[12,9]:[]);g.beginPath();g.moveTo(x,y-8);g.lineTo(x+36,y-8);g.stroke();g.setLineDash([]);g.fillStyle='#24161b';g.fillText(s.label,x+44,y)});
+ g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=RP.ink;g.font=`700 26px ${F}`;g.fillText('口角の上がり量（%）',20,36);
+ g.font=`22px ${F}`;leg.forEach(([s,x,y])=>{g.strokeStyle=s.col;g.lineWidth=5;g.setLineDash(s.dash?[12,9]:[]);g.beginPath();g.moveTo(x,y-8);g.lineTo(x+36,y-8);g.stroke();g.setLineDash([]);g.fillStyle=RP.ink;g.fillText(s.label,x+44,y)});
  g.save();g.beginPath();g.rect(pl,pt-8,W-pl-pr,H-pt-pb+16);g.clip();
  series.forEach(s=>{g.strokeStyle=s.col;g.lineWidth=5;g.lineJoin='round';g.lineCap='round';g.setLineDash(s.dash?[12,9]:[]);g.beginPath();s.t.forEach((t,i)=>i?g.lineTo(X(t),Y(s.v[i])):g.moveTo(X(t),Y(s.v[i])));g.stroke();g.setLineDash([])});
  series.forEach(s=>{if(s.mark==null)return;const i=s.t.findIndex(t=>t>=s.mark);if(i<0)return;const v=s.v[Math.max(0,i)];g.fillStyle='#fff';g.beginPath();g.arc(X(s.mark),Y(v),11,0,7);g.fill();g.fillStyle=s.col;g.beginPath();g.arc(X(s.mark),Y(v),8,0,7);g.fill()});
@@ -1011,7 +1054,7 @@ function motionChart(cv,series){
  // 線の右端に名前（重ならないようにずらす）
  const ends=series.map(s=>({s,y:Y(s.v[s.v.length-1]??0)})).sort((a,b)=>a.y-b.y);
  for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<28)ends[i].y=ends[i-1].y+28;
- g.font=`700 22px ${F}`;g.textBaseline='middle';ends.forEach(({s,y})=>{g.strokeStyle=s.col;g.lineWidth=5;g.setLineDash(s.dash?[8,6]:[]);g.beginPath();g.moveTo(W-pr+14,y);g.lineTo(W-pr+38,y);g.stroke();g.setLineDash([]);g.fillStyle='#24161b';g.fillText(s.short||s.label,W-pr+46,y)});
+ g.font=`700 22px ${F}`;g.textBaseline='middle';ends.forEach(({s,y})=>{g.strokeStyle=s.col;g.lineWidth=5;g.setLineDash(s.dash?[8,6]:[]);g.beginPath();g.moveTo(W-pr+14,y);g.lineTo(W-pr+38,y);g.stroke();g.setLineDash([]);g.fillStyle=RP.ink;g.fillText(s.short||s.label,W-pr+46,y)});
  g.textBaseline='alphabetic';
 }
 const colOf=lab=>lab==='右'?C_R:C_L;
@@ -1277,8 +1320,8 @@ $('#rcSave').addEventListener('click',()=>{
 });
 // 推移のグラフ（白い面・1本の線。最初と最後の点だけ数値を書く）
 function recChart(cv,pts,k){
- const m=RMAP[k],W=800,H=420,pl=74,pr=40,pt=70,pb=56,F='"Zen Kaku Gothic New",sans-serif';cv.width=W;cv.height=H;const g=cv.getContext('2d');
- g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#24161b';g.font=`700 26px ${F}`;g.textAlign='left';g.fillText(m[2]+(m[3]?`（${m[3]}）`:''),20,38);
+ const m=RMAP[k],W=800,H=420,pl=74,pr=40,pt=70,pb=56,F='"M PLUS Rounded 1c",sans-serif';cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=RP.ink;g.font=`700 26px ${F}`;g.textAlign='left';g.fillText(m[2]+(m[3]?`（${m[3]}）`:''),20,38);
  const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-9){lo-=1;hi+=1}const st2=niceStep(hi-lo);lo=Math.floor(lo/st2)*st2;hi=Math.ceil(hi/st2)*st2;if(hi===lo)hi=lo+st2;
  const n=pts.length,X=i=>n<2?(pl+W-pr)/2:pl+i/(n-1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
  g.font=`22px ${F}`;g.textAlign='right';g.textBaseline='middle';
@@ -1286,7 +1329,7 @@ function recChart(cv,pts,k){
  g.textAlign='center';g.textBaseline='top';const every=Math.ceil(n/8);pts.forEach((p,i)=>{if(i%every===0||i===n-1)g.fillText(sdate(p.date),X(i),H-pb+12)});
  g.strokeStyle='#257de0';g.lineWidth=5;g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(i),Y(p.v)):g.moveTo(X(i),Y(p.v)));g.stroke();
  pts.forEach((p,i)=>{g.fillStyle='#fff';g.beginPath();g.arc(X(i),Y(p.v),10,0,7);g.fill();g.fillStyle='#257de0';g.beginPath();g.arc(X(i),Y(p.v),7,0,7);g.fill()});
- g.fillStyle='#24161b';g.font=`700 22px ${F}`;g.textBaseline='bottom';
+ g.fillStyle=RP.ink;g.font=`700 22px ${F}`;g.textBaseline='bottom';
  [0,n-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{g.textAlign=n<2?'center':i===0?'left':'right';g.fillText(fmtM(k,pts[i].v),X(i)+(n<2?0:i===0?-6:6),Y(pts[i].v)-14)});
 }
 function diffsAt(c,vi,k){const v=c.visits[vi].metrics[k];if(v==null)return {};const prevs=c.visits.slice(0,vi).filter(x=>x.metrics[k]!=null);return {v,first:prevs.length?v-prevs[0].metrics[k]:null,prev:prevs.length?v-prevs[prevs.length-1].metrics[k]:null}}
@@ -1317,22 +1360,23 @@ function renderVisits(){
 $('#rvSel').addEventListener('change',renderVisits);
 // レポート画像：「測定結果」と「施術者の所見」を分けたレイアウト
 function wrapText(g,t,maxW){const out=[];String(t).split('\n').forEach(par=>{let cur='';for(const ch of par){if(cur&&!'）)。、・°%'.includes(ch)&&g.measureText(cur+ch).width>maxW){out.push(cur);cur=ch}else cur+=ch}out.push(cur)});return out}
-function visitReport(c,vi){
- const v=c.visits[vi],W=1080,F='"Zen Kaku Gothic New",sans-serif',mg=document.createElement('canvas').getContext('2d'),ks=RECM.filter(m=>v.metrics[m[0]]!=null);
+function visitReport(c,vi){const v=c.visits[vi];lastArgs=null;
+ fontsFor([[`50px ${RP.FH}`,'AI分析 来店記録'],[`34px ${RP.FH}`,'測定結果施術者の所見'],[`32px ${RP.FB}`,(v.memo||'（記入なし）')+RECM.map(m=>m[2]).join('')+c.name+' 様回目年月日0123456789.-−+%秒°'],[`700 34px ${RP.FB}`,'0123456789.-−+%秒°'],[`24px ${RP.FB}`,'初回比前回比の記録測定結果：AIが写真から読み取った目安の数値です。医療的な評価ではありません施術者の所見：施術者によるコメントで、AIの測定結果ではありません']]).then(()=>drawVisit(c,vi))}
+function drawVisit(c,vi){
+ const v=c.visits[vi],W=1080,F='"M PLUS Rounded 1c",sans-serif',mg=document.createElement('canvas').getContext('2d'),ks=RECM.filter(m=>v.metrics[m[0]]!=null);
  mg.font=`32px ${F}`;const memoL=wrapText(mg,v.memo||'（記入なし）',W-150);
  const rowsH=ks.length?ks.length*86:60,c2=document.createElement('canvas');c2.width=W;c2.height=150+40+60+rowsH+50+60+memoL.length*48+70+120;const g=c2.getContext('2d');
- g.fillStyle='#fff';g.fillRect(0,0,W,c2.height);g.fillStyle='#7d1f43';g.fillRect(0,0,W,150);
- g.fillStyle='#fff';g.font='700 50px "Zen Maru Gothic",sans-serif';g.fillText('AI分析 来店記録',48,78);g.font=`28px ${F}`;g.fillText(`${c.name} 様　${jdate(v.date)}（${vi+1}回目）`,48,122);
- let y=190;const sec=(t)=>{g.fillStyle='#b02a5b';g.fillRect(48,y,8,40);g.fillStyle='#24161b';g.font='700 34px "Zen Maru Gothic",sans-serif';g.fillText(t,70,y+32);y+=60};
+ repHead(g,W,c2.height,'AI分析 来店記録',`${c.name} 様　${jdate(v.date)}（${vi+1}回目）`);
+ let y=190;const sec=(t)=>{g.fillStyle=RP.pink;if(g.roundRect){g.beginPath();g.roundRect(48,y,10,40,5);g.fill()}else g.fillRect(48,y,10,40);g.fillStyle=RP.ink;g.font=`34px ${RP.FH}`;g.fillText(t,72,y+32);const tw=g.measureText(t).width;sparkle(g,72+tw+24,y+14,13);y+=60};
  sec('測定結果');
- if(!ks.length){g.fillStyle='#6e5a62';g.font=`30px ${F}`;g.fillText('測定結果なし',48,y+34);y+=60}
- ks.forEach(([k,,l])=>{const d=diffsAt(c,vi,k);g.fillStyle='#24161b';g.font=`32px ${F}`;g.textAlign='left';g.fillText(l,48,y+34);g.textAlign='right';g.font=`700 34px ${F}`;g.fillText(fmtM(k,d.v),W-48,y+34);
-  g.font=`24px ${F}`;g.fillStyle='#6e5a62';g.fillText(d.first!=null?`初回比 ${fmtD(k,d.first)}・前回比 ${fmtD(k,d.prev)}`:'初回の記録',W-48,y+68);g.textAlign='left';g.strokeStyle='#ead6de';g.lineWidth=2;g.beginPath();g.moveTo(48,y+80);g.lineTo(W-48,y+80);g.stroke();y+=86});
+ if(!ks.length){g.fillStyle=RP.mute;g.font=`30px ${F}`;g.fillText('測定結果なし',48,y+34);y+=60}
+ ks.forEach(([k,,l])=>{const d=diffsAt(c,vi,k);g.fillStyle=RP.ink;g.font=`32px ${F}`;g.textAlign='left';g.fillText(l,48,y+34);g.textAlign='right';g.font=`700 34px ${F}`;g.fillText(fmtM(k,d.v),W-48,y+34);
+  g.font=`24px ${F}`;g.fillStyle=RP.mute;g.fillText(d.first!=null?`初回比 ${fmtD(k,d.first)}・前回比 ${fmtD(k,d.prev)}`:'初回の記録',W-48,y+68);g.textAlign='left';g.strokeStyle=RP.gold;g.lineWidth=2;g.beginPath();g.moveTo(48,y+80);g.lineTo(W-48,y+80);g.stroke();y+=86});
  y+=50;sec('施術者の所見');
- g.fillStyle='#f8eaf0';const bh=memoL.length*48+40;g.beginPath();if(g.roundRect)g.roundRect(48,y,W-96,bh,18);else g.rect(48,y,W-96,bh);g.fill();
- g.fillStyle='#24161b';g.font=`32px ${F}`;memoL.forEach((t,i)=>g.fillText(t,75,y+52+i*48));y+=bh+50;
- g.fillStyle='#8a7079';g.font=`24px ${F}`;g.fillText('測定結果：AIが写真から読み取った目安の数値です。医療的な評価ではありません',48,y+10);g.fillText('施術者の所見：施術者によるコメントで、AIの測定結果ではありません',48,y+46);
- lastArgs=null;$('#mod .mopt').hidden=true;lastRep=null;c2.toBlob(b=>{lastRep=b},'image/jpeg',0.92);$('#msv').textContent='画像を長押ししても保存できます';$('#mimg').src=c2.toDataURL('image/jpeg',0.9);$('#mod').hidden=false;
+ g.fillStyle=RP.baby;const bh=memoL.length*48+40;g.beginPath();if(g.roundRect)g.roundRect(48,y,W-96,bh,18);else g.rect(48,y,W-96,bh);g.fill();
+ g.fillStyle=RP.ink;g.font=`32px ${F}`;memoL.forEach((t,i)=>g.fillText(t,75,y+52+i*48));y+=bh+50;
+ g.fillStyle=RP.mute;g.font=`24px ${F}`;g.fillText('測定結果：AIが写真から読み取った目安の数値です。医療的な評価ではありません',48,y+10);g.fillText('施術者の所見：施術者によるコメントで、AIの測定結果ではありません',48,y+46);
+ repFrame(g,W,c2.height);lastArgs=null;$('#mod .mopt').hidden=true;lastRep=null;c2.toBlob(b=>{lastRep=b},'image/jpeg',0.92);$('#msv').textContent='画像を長押ししても保存できます';$('#mimg').src=c2.toDataURL('image/jpeg',0.9);$('#mod').hidden=false;
 }
 // バックアップ（ファイルに書き出し）と読み込み
 $('#bkOut').addEventListener('click',async()=>{
