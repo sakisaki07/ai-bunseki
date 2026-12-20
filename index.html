@@ -17,8 +17,21 @@ header{background:var(--deep);color:#fff;padding:28px 18px 24px}
 header>div,main{max-width:760px;margin:0 auto}
 header h1{font-size:clamp(32px,8vw,46px)}
 header p{margin:10px 0 0;opacity:.9;font-size:15px}
+.gbtn{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;min-height:40px;padding:0 16px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#gNote{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 8px 10px 14px;border-radius:12px;border:2px solid var(--ac);background:var(--soft);font-size:14px;font-weight:700}
+#gNote[hidden]{display:none}#gNote .lnk2{flex:1;text-align:left;border:0;background:none;color:var(--ac);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0;font-size:15px}
+#gNoteX{width:40px;height:40px;flex:none;border:0;border-radius:10px;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+#guide{max-width:760px;margin:0 auto;padding:0 16px 60px}#guide[hidden]{display:none}
+.gtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--deep);color:#fff;margin:0 -16px 14px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.gtop h1{font-size:22px}.gback{min-height:40px;padding:0 14px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer;flex:none}
+#guide details{background:var(--soft);border-radius:14px;padding:4px 14px;margin:10px 0;font-size:15px}
+#guide summary{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;font-size:18px;padding:10px 0;min-height:44px}
+#guide details[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+#guide h3{font-size:15px;margin:14px 0 4px;color:var(--ac)}#guide ul,#guide ol{margin:4px 0 8px;padding-left:1.3em}#guide li{margin:3px 0}#guide p{margin:6px 0}
+#guide dl{margin:6px 0 10px}#guide dt{font-weight:700;margin-top:10px}#guide dd{margin:2px 0 0}
+.gpt{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
 </style>
-<header><div><h1>AIフェイス＆ボディ分析</h1><p>顔の点を478個、からだの点を33個とって、左右差・姿勢・ビフォーアフターを数字で見ます。写真はこの端末の中だけで処理され、どこにも送られません。</p></div></header>
+<header><div><button type="button" class="gbtn" id="gOpen">📖 使い方ガイド</button><h1>AIフェイス＆ボディ分析</h1><p>顔の点を478個、からだの点を33個とって、左右差・姿勢・ビフォーアフターを数字で見ます。写真はこの端末の中だけで処理され、どこにも送られません。</p></div></header>
 <style>
 main{padding:18px 16px 60px}
 #status{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
@@ -40,6 +53,7 @@ main{padding:18px 16px 60px}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 </style>
 <main>
+<p id="gNote" hidden><button type="button" class="lnk2" id="gNoteGo">はじめての方は使い方ガイドをご覧ください</button><button type="button" id="gNoteX" aria-label="閉じる">×</button></p>
 <p id="status">AIを読み込んでいます…（初回は数十秒かかることがあります）</p>
 <p class="warn" id="bkWarnG" hidden>来店記録の最後のバックアップから7日以上たっています。バックアップしましょう　<button type="button" class="lnk" id="bkGo">来店記録を開く</button></p>
 <div class="tabs"><button id="t1" class="on">顔の分析</button><button id="t2">顔の前後比較</button><button id="t3">からだ</button><button id="t4">表情の動き</button><button id="t5">来店記録</button></div>
@@ -240,6 +254,9 @@ h2{font-size:22px;margin:22px 0 6px}
 <div class="ba">
 <h2>表情の動きのビフォーアフター</h2>
 <p class="sub">施術前と施術後の動画で、口角の動きや速さの変化を見ます。</p>
+<label class="fl">Beforeのお客様のニックネーム（任意・本名は入れないでください）<input type="text" id="mbNick" maxlength="30" placeholder="例：A-001" autocomplete="off"></label>
+<p class="disc">動画は保存されません。保存されるのは分析結果の数値だけです。Beforeの結果はこの端末のブラウザに残るので、ページを閉じてもAfterと比べられます（24時間で自動で消えます）。</p>
+<div class="mbi" id="mbInfo" hidden><p id="mbTxt"></p><button type="button" class="ghost del" id="mbDel">Beforeを消す</button></div>
 <div class="picks">
 <label class="pick" id="l10">Before<small>施術前の動画</small><input type="file" accept="video/*" id="f10"></label>
 <label class="pick" id="l11">After<small>施術後の動画</small><input type="file" accept="video/*" id="f11"></label>
@@ -255,6 +272,7 @@ h2{font-size:22px;margin:22px 0 6px}
 </div>
 </section>
 <style>
+.mbi{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0 10px}.mbi[hidden]{display:none}.mbi p{margin:0;font-weight:700}.mbi .ghost{margin-top:8px}
 .lnk{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:4px 0;min-height:32px;cursor:pointer}
 .bk{display:grid;gap:8px;margin-bottom:12px;padding:14px;border-radius:16px;border:2px solid var(--ac);background:var(--soft)}
 .bk .btn{margin:0}
@@ -303,6 +321,62 @@ h2{font-size:22px;margin:22px 0 6px}
 <div id="rv"></div>
 </section>
 </main>
+<div id="guide" hidden>
+<div class="gtop"><button type="button" class="gback" data-gback>← 戻る</button><h1>使い方ガイド</h1></div>
+<p style="font-size:14px;color:var(--mute)">見たい章を押すと開きます。もう一度押すと閉じます。</p>
+<details><summary>① はじめに</summary>
+<h3>このアプリでできること</h3>
+<ul><li><b>顔の左右差</b>：目・眉・口角・輪郭の左右のずれを数字で見ます</li><li><b>表情の動き</b>：笑ったときの口角の上がり方と速さを左右で比べます</li><li><b>からだの姿勢</b>：肩・腰の高さや傾きを見ます</li><li><b>動きの角度</b>：腕上げ・横倒し・前屈の角度を見ます</li><li><b>来店記録</b>：お客様ごとに数値を残して、前回・初回と比べます</li></ul>
+<h3>写真・動画について</h3>
+<p>写真や動画はこの端末の中だけで処理され、どこにも送られません。</p>
+<h3>数値について</h3>
+<p>数値はAIによる推定です。医療的な評価ではありません。</p>
+</details>
+<details><summary>② 撮り方ガイド（写真）</summary>
+<div class="gpt">写真はページを閉じると消えます。<b>Before・Afterとも、iPhoneのカメラで撮って残しておき</b>、分析するときに読み込んでください。</div>
+<h3>iPhoneカメラの設定</h3>
+<ul><li>グリッド線をオン：設定 → カメラ → グリッド</li><li>ズームは<b>1x</b>で撮る（0.5xは使わない。ゆがみが出ます）</li></ul>
+<h3>顔</h3>
+<ul><li>正面を向く</li><li>カメラは目の高さ</li><li>髪を耳にかける</li><li>明るい場所で撮る</li><li>真顔と笑顔の両方を撮る</li></ul>
+<h3>からだ</h3>
+<ul><li>全身が入る距離で撮る</li><li>カメラはおへその高さ</li><li>体に沿う服を着る</li><li>腕は体から少し離す</li><li>足は腰幅に開く</li></ul>
+<h3>動きのチェック</h3>
+<ul><li>腕を真上に上げる</li><li>左右に倒す</li><li>横向きで前屈（足が見える服か裸足で）</li></ul>
+<h3>BeforeとAfterをそろえる</h3>
+<p>Before・Afterは<b>同じ場所・同じ距離・同じ明るさ</b>で撮ります。</p>
+<ul><li>床に立ち位置の印（テープ）を貼る</li><li>スマホはスタンドに置く</li></ul>
+<h3>精度を上げるコツ</h3>
+<p>それぞれ<b>3枚ずつ</b>撮ると、平均をとって精度が上がります。</p>
+</details>
+<details><summary>③ 撮り方ガイド（表情の動き・動画）</summary>
+<div class="gpt">おすすめは<b>アプリの「録画」ボタン</b>で撮ることです。画面の合図と音でテンポがそろい、Beforeの結果も自動で残ります。</div>
+<h3>置き方</h3>
+<ul><li>スマホはスタンドで固定、縦向き</li><li>カメラは目の高さ</li><li>顔全体が画面の真ん中に、大きめに入るように</li></ul>
+<h3>撮る前に</h3>
+<ul><li>明るい場所で撮る</li><li>髪を耳にかける</li><li>顔は動かさず、表情だけ動かす</li></ul>
+<h3>合図に合わせて動かす</h3>
+<ol><li>真顔</li><li>ゆっくり笑顔（歯が見えるくらい）</li><li>止める</li><li>真顔に戻す</li></ol>
+<h3>BeforeとAfterをそろえる</h3>
+<p>Before・Afterは<b>同じ場所・同じ距離・同じ明るさ</b>で撮ります。</p>
+</details>
+<details><summary>④ 使い方ガイド（施術の流れ）</summary>
+<ol><li><b>施術前</b>：Beforeを撮る（写真はiPhoneのカメラ、動画はアプリの「録画」ボタン）</li>
+<li><b>施術後</b>：Afterを撮る → 各タブの「ビフォーアフター」でBeforeとAfterを比べる</li>
+<li><b>レポート</b>：レポート画像を作る →「画像を保存する」→ LINEで送る</li>
+<li><b>来店記録</b>：お客様の同意をもらってから保存する。<b>7日に1回はバックアップ</b>をとる</li></ol>
+</details>
+<details><summary>⑤ 数値の見方</summary>
+<dl>
+<dt>左右対称スコア</dt><dd>顔の左右がどれくらいそろっているかを100点満点で表したものです。高いほど左右差が小さい目安です。</dd>
+<dt>口角の角度</dt><dd>左右の口角を結んだ線の傾きです。0°に近いほど口角の高さがそろっています。</dd>
+<dt>口角の上がり方と速さ</dt><dd>笑ったときに口角がどれだけ上がったか（上がり方）と、上がるまでの時間（速さ）を左右で比べます。速さは、録画の始まりからではなく、<b>口角が動き始めたとき（いちばん上がったときの10%）から80%まで</b>の時間です。</dd>
+<dt>動きの角度</dt><dd>腕上げ・横倒し・前屈で、からだがどれくらい動いたかを角度で表します。</dd>
+<dt>誤差内・良い方向</dt><dd>施術をしなくても、撮り直すだけで出てしまうくらいの差は<b>「誤差内」</b>と表示します。誤差より大きく、良い方に変わったときは<b>「良い方向」</b>と表示します。</dd>
+</dl>
+<div class="gpt">数値に「正解の値」はありません。<b>前回からの変化</b>を見てください。</div>
+</details>
+<button type="button" class="ghost" data-gback>← 戻る</button>
+</div>
 
 <style>
 #mod{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
@@ -326,7 +400,12 @@ h2{font-size:22px;margin:22px 0 6px}
 .ctop b{font-family:"Zen Maru Gothic",sans-serif;font-size:17px}
 #cam button{font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
 #camx{background:rgba(255,255,255,.16);color:#fff}
-#cstage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+#cstage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;position:relative}
+#ccue{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:22px;padding:16px 28px;text-align:center;pointer-events:none;min-width:60%}
+#ccue[hidden]{display:none}
+#ccueT{display:block;font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;font-size:clamp(34px,11vw,56px);line-height:1.2;white-space:nowrap}
+.cuebar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:12px}.cuebar[hidden]{display:none}.cuebar i{display:block;height:100%;width:0;background:#5be38a}
+.csnd{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}.csnd[hidden]{display:none}.csnd input{width:22px;height:22px;accent-color:#5be38a;margin:0}
 #cbox{position:relative;overflow:hidden;border-radius:14px;width:100%;height:100%}
 #cbox video,#cbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;background:none;object-fit:fill}
 #cbox.mirror video,#cbox.mirror canvas{transform:scaleX(-1)}
@@ -346,11 +425,12 @@ h2{font-size:22px;margin:22px 0 6px}
 </style>
 <div id="cam" hidden role="dialog" aria-modal="true" aria-labelledby="camt">
 <div class="ctop"><b id="camt">カメラ</b><button id="camx">閉じる</button></div>
-<div id="cstage"><div id="cbox"><video id="camv" playsinline muted autoplay></video><canvas id="camo"></canvas><div id="cflash"></div></div></div>
+<div id="cstage"><div id="cbox"><video id="camv" playsinline muted autoplay></video><canvas id="camo"></canvas><div id="cflash"></div></div><div id="ccue" hidden aria-live="assertive"><b id="ccueT"></b><div class="cuebar" hidden><i id="ccueB"></i></div></div></div>
 <div class="cbot">
 <div id="cmsg" aria-live="polite"></div>
 <div class="cprog"><i id="cprog"></i></div>
 <div id="cchk"></div>
+<label class="csnd" id="csndW" hidden><input type="checkbox" id="sndOn" checked>合図の音（ポン）を鳴らす</label>
 <div class="cbtns"><button id="camsw">前後カメラ切替</button><button id="camgo">今すぐ撮る</button></div>
 </div>
 </div>
@@ -417,8 +497,13 @@ const MOVE_CFG={
 const MOTION={
  FPS:15,              // 1秒あたりの解析コマ数
  MAX_SEC:8,           // 動画の先頭から何秒までを解析するか
- REC_SEC:5,           // カメラで撮るときの録画の長さ（秒）
- PROMPTS:[[1,'真顔のまま、カメラを見てください'],[3,'ゆっくり笑顔に…'],[5,'ゆっくり真顔に戻してください']], // [この秒まで, 案内]
+ STEPS:[             // 「録画」ボタンで撮るときの合図：[画面に出す合図, 秒数, 進み具合のバーを出すか]。合計が録画の長さ
+  ['真顔',1,false],
+  ['ゆっくり笑って',2,true],
+  ['止めて',1,false],
+  ['戻して',1,false]
+ ],
+ BEEP_HZ:880,         // 合図の音の高さ（Hz）。録画の終わりはこの0.75倍の音
  FRAME_MAX:720,       // 解析する画像の長い辺（px）
  BASE_RATIO:0.2,      // 笑顔の度合い（blendshapes）が低いコマのうち、この割合を「真顔」の基準にする
  ONSET:0.1,           // 動き始め＝最大の10%
@@ -436,6 +521,20 @@ const MOTION={
 };
 {
 const $=s=>document.querySelector(s), st=$('#status');
+// 使い方ガイド（タブとは別の画面。「戻る」で元の画面へ）
+const GSEEN='aiBunseki.guideSeen';let gScroll=0,gPushed=false;
+const guideSeen=()=>{try{localStorage.setItem(GSEEN,'1')}catch(e){}$('#gNote').hidden=true};
+try{$('#gNote').hidden=localStorage.getItem(GSEEN)==='1'}catch(e){$('#gNote').hidden=false}
+function showGuide(on){
+ if(on){gScroll=scrollY;$('header').hidden=true;$('main').hidden=true;$('#guide').hidden=false;scrollTo(0,0)}
+ else{$('#guide').hidden=true;$('header').hidden=false;$('main').hidden=false;const y=gScroll;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>scrollTo(0,y),60)}
+}
+function openGuide(){guideSeen();if($('#guide').hidden===false)return;showGuide(true);try{history.pushState({guide:1},'','#guide');gPushed=true}catch(e){gPushed=false}}
+function closeGuide(){if(gPushed){history.back()}else showGuide(false)}
+addEventListener('popstate',()=>{if(!$('#guide').hidden){gPushed=false;showGuide(false)}});
+$('#gOpen').addEventListener('click',openGuide);$('#gNoteGo').addEventListener('click',openGuide);$('#gNoteX').addEventListener('click',guideSeen);
+document.querySelectorAll('[data-gback]').forEach(b=>b.addEventListener('click',closeGuide));
+if(location.hash==='#guide')history.replaceState(null,'',location.pathname+location.search);
 let fl=null,loadErr='',FS=null;
 const ready=(async()=>{try{
  FS=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
@@ -943,7 +1042,7 @@ function render6(){
  [[MB,true,'Before'],[MA,false,'After']].forEach(([M,dash,nm])=>{const tt=al(M),keep=tt.map(t=>t>=0);const f=a=>a.filter((_,i)=>keep[i]);
   ser.push({t:f(tt),v:f(M.LA),col:colOf(s[0]),dash,label:`顔の${s[0]}・${nm}`,short:`${s[0]}・${nm==='Before'?'前':'後'}`},{t:f(tt),v:f(M.LB),col:colOf(s[1]),dash,label:`顔の${s[1]}・${nm}`,short:`${s[1]}・${nm==='Before'?'前':'後'}`})});
  motionChart($('#mch2'),ser);
- const cvs=MB.peak&&MA.peak?addFrames($('#c6'),[[MB.peak,'Before：笑顔がいちばん大きいコマ'],[MA.peak,'After：笑顔がいちばん大きいコマ']]):[];
+ const cvs=MB.peak&&MA.peak?addFrames($('#c6'),[[MB.peak,'Before：笑顔がいちばん大きいコマ'],[MA.peak,'After：笑顔がいちばん大きいコマ']]):[];if(!cvs.length)$('#c6').innerHTML='';
  const R=[['口角の上がり量（左右平均）',MB.amount,MA.amount,'%',1,TH.lift,1],['口角の上がり量の左右差',Math.abs(MB.diff),Math.abs(MA.diff),'%',-1,TH.liftDiff,1],
   ['笑顔になる速さ（左右平均）',MB.dt,MA.dt,'秒',-1,TH.speed,2],['速さの左右差',MB.dtDiff==null?null:Math.abs(MB.dtDiff),MA.dtDiff==null?null:Math.abs(MA.dtDiff),'秒',-1,TH.speedDiff,2],
   ['眉の動く範囲（左右平均）',(MB.brA+MB.brB)/2,(MA.brA+MA.brB)/2,'%',0,TH.brow,1],['目の開き（真顔・左右平均）',(MB.eA0+MB.eB0)/2,(MA.eA0+MA.eB0)/2,'%',0,TH.eye,1]].filter(r=>r[1]!=null&&r[2]!=null);
@@ -959,7 +1058,28 @@ function render6(){
  $('#n6').textContent=t+' 眉と目の開きは、良し悪しを決めずに変化だけ表示しています。誤差の基準はまだ仮の値なので、施術なしで撮り直すテストで調整してください。';
  rep6={cv:cvs.length?stackV($('#mch2'),sideBy(cvs[0],cvs[1])):$('#mch2'),lines:R.map(([l,b,a,u,good,th,dp])=>{const d=a-b;return `${l}：${b.toFixed(dp)} → ${a.toFixed(dp)}${u}（${fd(d,dp)}${u}${Math.abs(d)>=th?'':(good!==0&&d*good>0&&Math.abs(d)>=0.5*10**-dp?'・誤差内で良い方向':'・誤差内')}）`})};
 }
-const MSLOT={l9:M=>{MV=M;render5()},l10:M=>{MB=M;render6()},l11:M=>{MA=M;render6()}};
+// 表情の動きのBefore：分析結果（数値とグラフのデータ）だけをlocalStorageに残す。動画・画像は保存しない
+const MBK='aiBunseki.motionBefore',MB_TTL=24*3600e3,MB_SMALL='施術前の動画';let MBmeta=null;
+const hm2=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+function mbLabel(m){const d=new Date(m.savedAt),today=new Date().toDateString()===d.toDateString();return `Before：${m.nick?m.nick+'さん・':''}${today?'':`${d.getMonth()+1}/${d.getDate()} `}${hm2(d)}に撮影`}
+function renderMbInfo(note){
+ const box=$('#mbInfo');
+ if(MBmeta){box.hidden=false;$('#mbTxt').textContent=mbLabel(MBmeta);$('#mbDel').hidden=false;$('#l10 small').textContent=mbLabel(MBmeta)}
+ else if(note){box.hidden=false;$('#mbTxt').textContent=note;$('#mbDel').hidden=true}
+ else box.hidden=true;
+}
+function saveBefore(M){
+ const {neu,peak,...rest}=M,r3=a=>a.map(v=>v==null||!isFinite(v)?null:+v.toFixed(3)),d={savedAt:new Date().toISOString(),nick:$('#mbNick').value.trim().replace(/\s+/g,' ').slice(0,30),M:{...rest,t:r3(M.t),LA:r3(M.LA),LB:r3(M.LB)}};
+ try{localStorage.setItem(MBK,JSON.stringify(d));MBmeta=d;renderMbInfo()}catch(e){MBmeta=null;renderMbInfo('Beforeの結果をこの端末に残せませんでした（プライベートブラウズでは残せないことがあります）。このページを開いている間は比べられます。')}
+}
+function dropBeforeStore(note){try{localStorage.removeItem(MBK)}catch(e){}MBmeta=null;renderMbInfo(note)}
+function mbExpired(){if(MBmeta&&Date.now()-Date.parse(MBmeta.savedAt)>MB_TTL){dropBeforeStore('保存していたBeforeは24時間たったので消しました。');return true}return false}
+function loadBefore(){try{const d=JSON.parse(localStorage.getItem(MBK)||'null');if(!d||!d.M||!Array.isArray(d.M.t))return;MBmeta=d;if(mbExpired())return;MB={...d.M,neu:null,peak:null};renderMbInfo()}catch(e){}}
+function resetBeforeSlot(){const l=$('#l10');l.style.backgroundImage='';l.classList.remove('has');$('#l10 small').textContent=MB_SMALL}
+$('#mbDel').addEventListener('click',()=>{if(!confirm('保存しているBeforeの結果を消します。よろしいですか？'))return;dropBeforeStore();MB=null;$('#r6').hidden=true;rep6=null;resetBeforeSlot()});
+const mbGuard=()=>{if(mbExpired()){MB=null;resetBeforeSlot()}return !MB||confirm('前のBeforeを上書きしますか？')};
+$('#f10').addEventListener('click',e=>{if(!mbGuard())e.preventDefault()});
+const MSLOT={l9:M=>{MV=M;render5()},l10:M=>{MB=M;saveBefore(M);render6()},l11:M=>{if(mbExpired()&&!(MB&&MB.peak))MB=null;MA=M;render6()}};
 async function useMotion(id,R,how,extra){
  const lab=$('#'+id);if(R.neu)thumb(lab,R.neu.c);
  let M;try{M=motionSummary(R)}catch(e){st.textContent=e.message;st.className='err';return}
@@ -975,7 +1095,8 @@ async function useMotion(id,R,how,extra){
  inp.value='';
 })});
 $('#rep5').addEventListener('click',()=>{if(rep5)report(rep5.cv,'AI表情の動き分析',rep5.lines)});
-$('#rep6').addEventListener('click',()=>{if(rep6)report(rep6.cv,'AI表情の動き Before / After',rep6.lines)});
+$('#rep6').addEventListener('click',()=>{if(!rep6)return;report(rep6.cv,'AI表情の動き Before / After',rep6.lines);if(MBmeta)dropBeforeStore('レポートを作ったので、保存していたBeforeの結果を消しました（この画面の比較はそのまま見られます）。')});
+loadBefore();
 $('#flip').addEventListener('change',()=>{render5();render6()});
 // ===== からだ：動きのチェック =====
 const midP=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -1150,6 +1271,7 @@ $('#rcSave').addEventListener('click',()=>{
  const nv={id:newId(),date,metrics,memo,consent:true,savedAt:new Date().toISOString()};c.visits.push(nv);c.visits.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.savedAt<b.savedAt?-1:1));
  try{saveRec()}catch(e){c.visits=c.visits.filter(x=>x!==nv);if(isNew)REC.customers=REC.customers.filter(x=>x!==c);return bad('この端末に保存できませんでした（'+(e.message||e)+'）。プライベートブラウズでは保存できないことがあります')}
  msg.className='';msg.textContent=`${c.name} 様の記録を保存しました（${jdate(date)}）`;
+ if(MBmeta&&MB&&MA){dropBeforeStore('来店記録に保存したので、保存していたBeforeの結果を消しました。');msg.textContent+='（表情の動きのBeforeの保存は消しました）'}
  $('#rcOk').checked=false;$('#rcMemo').value='';$('#rcNew').value='';updSave();
  fillSelects();$('#rcSel').value=c.id;$('#rcNewW').hidden=true;$('#rvSel').value=c.id;renderVisits();renderBkState();
 });
@@ -1260,7 +1382,7 @@ const SLOTS=[
  {id:'l7',mode:'body',kind:'front',title:'Before（からだ）',apply:ds=>{BBf=ds;render4()}},
  {id:'l8',mode:'body',kind:'front',title:'After（からだ）',ghost:()=>BBf&&BBf[0],apply:ds=>{BA2=ds;render4()}},
  {id:'l9',mode:'face',kind:'motion',title:'表情の動画',wide:true},
- {id:'l10',mode:'face',kind:'motion',title:'Before（表情の動き）'},
+ {id:'l10',mode:'face',kind:'motion',title:'Before（表情の動き）',guard:()=>mbGuard()},
  {id:'l11',mode:'face',kind:'motion',title:'After（表情の動き）',ghost:()=>MB&&MB.neu},
  {id:'l12',mode:'body',kind:'arms',title:'両腕を真上に',ghost:()=>mvSet==='A'&&MOVE.B.arms&&MOVE.B.arms.d,apply:ds=>setMove('arms',avgBody(ds))},
  {id:'l13',mode:'body',kind:'bendR',title:'体を右に倒す',ghost:()=>mvSet==='A'&&MOVE.B.bendR&&MOVE.B.bendR.d,apply:ds=>setMove('bendR',avgBody(ds))},
@@ -1268,7 +1390,7 @@ const SLOTS=[
  {id:'l15',mode:'body',kind:'flex',title:'横向きで前屈',apply:ds=>setMove('flex',avgBody(ds))}];
 const CAMSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 SLOTS.forEach(S=>{const lab=$('#'+S.id),w=document.createElement('div'),b=document.createElement('button');w.className='slot';if(S.wide)w.style.gridColumn='1/-1';lab.replaceWith(w);
- b.type='button';b.className='cam';b.innerHTML=CAMSVG+'カメラで撮る';b.setAttribute('aria-label',S.title+'をカメラで撮る');b.addEventListener('click',()=>openCam(S));w.append(lab,b)});
+ b.type='button';b.className='cam';b.innerHTML=CAMSVG+'カメラで撮る';b.setAttribute('aria-label',S.title+'をカメラで撮る');b.addEventListener('click',()=>{if(S.guard&&!S.guard())return;openCam(S)});w.append(lab,b)});
 
 const V=$('#camv'),O=$('#camo'),CB=$('#cbox'),smp=document.createElement('canvas'),smg=smp.getContext('2d',{willReadFrequently:true});
 const cam={rec:null,S:null,stream:null,facing:'user',mir:true,raf:0,model:null,okSince:0,busy:false,lastTs:0,n:0,lum:null,bbox:null,ghost:null,gEdge:null,tgt:null,run:0};
@@ -1302,7 +1424,7 @@ function ghostInfo(S){
 async function openCam(S){
  cam.S=S;cam.okSince=0;cam.busy=false;cam.model=null;cam.lum=null;cam.bbox=null;
  $('#cam').hidden=false;document.body.style.overflow='hidden';$('#camt').textContent=S.title+'を撮る';
- setMsg('カメラを準備しています…');setProg(0);setChecks([]);$('#camgo').disabled=true;cam.rec=null;$('#camgo').textContent=S.kind==='motion'?'録画':'今すぐ撮る';
+ setMsg('カメラを準備しています…');setProg(0);setChecks([]);$('#camgo').disabled=true;cam.rec=null;$('#camgo').textContent=S.kind==='motion'?'録画':'今すぐ撮る';$('#csndW').hidden=S.kind!=='motion';$('#ccue').hidden=true;
  ghostInfo(S);
  try{if(!await startStream())return}catch(e){setMsg(camErr(e),'err');return}
  setMsg('AIを準備しています…（初回は少し時間がかかります）');
@@ -1310,7 +1432,7 @@ async function openCam(S){
  if($('#cam').hidden||cam.S!==S)return;
  $('#camgo').disabled=false;loop();
 }
-function closeCam(){cam.rec=null;cam.run++;cancelAnimationFrame(cam.raf);stopStream();$('#cam').hidden=true;document.body.style.overflow='';cam.busy=false}
+function closeCam(){$('#ccue').hidden=true;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}cam.rec=null;cam.run++;cancelAnimationFrame(cam.raf);stopStream();$('#cam').hidden=true;document.body.style.overflow='';cam.busy=false}
 $('#camx').addEventListener('click',closeCam);
 $('#camsw').addEventListener('click',async()=>{
  if(cam.busy||cam.rec)return;cam.facing=cam.facing==='user'?'environment':'user';cam.okSince=0;setProg(0);
@@ -1461,13 +1583,25 @@ async function shoot(){
  await sleep(200);closeCam();await fromCamera(S,out);
 }
 // 表情の動き：案内に合わせて録画しながら、1秒15コマずつ解析する
-function startRec(){const w=V.videoWidth,h=V.videoHeight,k=Math.min(1,MOTION.FRAME_MAX/Math.max(w,h));
- cam.okSince=0;cam.rec={t0:performance.now(),last:0,samples:[],W:Math.max(4,Math.floor(w*k/4)*4),H:Math.round(h*k),neu:null,peak:null,minSm:9,maxSm:-1};setProg(0)}
+// 合図の音（ポン）。iPhoneでは「録画」ボタンを押したときに音を使えるようにしておく
+let AC=null;
+function audioInit(){if(!$('#sndOn').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+function pon(hz){if(!$('#sndOn').checked||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.6,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.22)}catch(e){}}
+try{$('#sndOn').checked=localStorage.getItem('aiBunseki.sound')!=='0'}catch(e){}
+$('#sndOn').addEventListener('change',()=>{try{localStorage.setItem('aiBunseki.sound',$('#sndOn').checked?'1':'0')}catch(e){}});
+const recTotal=()=>MOTION.STEPS.reduce((s,x)=>s+x[1],0);
+function startRec(){audioInit();const w=V.videoWidth,h=V.videoHeight,k=Math.min(1,MOTION.FRAME_MAX/Math.max(w,h));
+ cam.okSince=0;cam.rec={step:-1,t0:performance.now(),last:0,samples:[],W:Math.max(4,Math.floor(w*k/4)*4),H:Math.round(h*k),neu:null,peak:null,minSm:9,maxSm:-1};setProg(0)}
 function recTick(ts){
  const R=cam.rec,t=(ts-R.t0)/1000;
- if(t>=MOTION.REC_SEC){finishRec();return}
- setProg(t/MOTION.REC_SEC);const ph=MOTION.PROMPTS.find(p=>t<p[0]);setMsg(ph?ph[1]:'そのまま…','ok');
- $('#cchk').innerHTML=`<span class="ok">● 録画中 ${t.toFixed(1)}秒 / ${MOTION.REC_SEC}秒</span>`;
+ const tot=recTotal();
+ if(t>=tot){pon(MOTION.BEEP_HZ*0.75);finishRec();return}
+ setProg(t/tot);
+ let acc=0,si=0;while(si<MOTION.STEPS.length-1&&t>=acc+MOTION.STEPS[si][1]){acc+=MOTION.STEPS[si][1];si++}
+ const stp=MOTION.STEPS[si],bar=$('#ccueB').parentNode;
+ if(si!==R.step){R.step=si;pon(MOTION.BEEP_HZ);$('#ccue').hidden=false;$('#ccueT').textContent=stp[0];setMsg(stp[0],'ok');bar.hidden=!stp[2]}
+ if(stp[2])$('#ccueB').style.width=Math.min(100,(t-acc)/stp[1]*100)+'%';
+ $('#cchk').innerHTML=`<span class="ok">● 録画中 ${t.toFixed(1)}秒 / ${tot}秒</span>`;
  if(ts-R.last<1000/MOTION.FPS-4)return;R.last=ts;
  let r=null;try{r=cam.model.detectForVideo(V,nextTs(ts))}catch(e){}
  const lm=r&&r.faceLandmarks&&r.faceLandmarks[0],sm=r?smileOf(r):0;
