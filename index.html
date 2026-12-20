@@ -23,11 +23,12 @@ header p{margin:10px 0 0;opacity:.9;font-size:15px}
 main{padding:18px 16px 60px}
 #status{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
 #status.err{background:#fde2e2;color:#8a1010}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:14px}
-.tabs button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:700;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:14px}
+.tabs button{grid-column:span 2;min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--ac);color:#fff}
-@media (min-width:560px){.tabs{grid-template-columns:repeat(4,1fr)}}
-.opts{display:grid;gap:10px;margin-bottom:14px}
+.tabs button:nth-child(n+4){grid-column:span 3}
+@media (min-width:560px){.tabs{grid-template-columns:repeat(5,1fr)}.tabs button,.tabs button:nth-child(n+4){grid-column:span 1}}
+.opts{display:grid;gap:10px;margin-bottom:14px}.opts[hidden]{display:none}
 .opts input[type=text]{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}.chk input{width:20px;height:20px;accent-color:var(--ac)}
 .tip{font-size:13px;color:var(--mute);margin:0 0 12px}
@@ -40,7 +41,8 @@ main{padding:18px 16px 60px}
 </style>
 <main>
 <p id="status">AIを読み込んでいます…（初回は数十秒かかることがあります）</p>
-<div class="tabs"><button id="t1" class="on">顔の分析</button><button id="t2">顔の前後比較</button><button id="t3">からだ</button><button id="t4">表情の動き</button></div>
+<p class="warn" id="bkWarnG" hidden>来店記録の最後のバックアップから7日以上たっています。バックアップしましょう　<button type="button" class="lnk" id="bkGo">来店記録を開く</button></p>
+<div class="tabs"><button id="t1" class="on">顔の分析</button><button id="t2">顔の前後比較</button><button id="t3">からだ</button><button id="t4">表情の動き</button><button id="t5">来店記録</button></div>
 <div class="opts">
 <input type="text" id="nm" placeholder="お名前（レポート用・任意）" aria-label="お名前">
 <label class="chk"><input type="checkbox" id="flip">自撮りで左右が反転している写真</label>
@@ -252,6 +254,54 @@ h2{font-size:22px;margin:22px 0 6px}
 </div>
 </div>
 </section>
+<style>
+.lnk{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:4px 0;min-height:32px;cursor:pointer}
+.bk{display:grid;gap:8px;margin-bottom:12px;padding:14px;border-radius:16px;border:2px solid var(--ac);background:var(--soft)}
+.bk .btn{margin:0}
+.bk2{position:relative;display:grid;place-items:center;background:var(--bg)!important;color:var(--ac)!important;border:1.5px solid var(--ac)!important}
+.bk2 input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.bkl{margin:0;font-size:13px;color:var(--mute);text-align:center}
+.fl{display:grid;gap:4px;font-size:14px;font-weight:700;margin:0 0 10px}
+.fl select,.fl input,.fl textarea,#rcNew{width:100%;font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.rcm{display:grid;gap:0;margin:4px 0 12px;border-top:1px solid var(--line)}
+.rcm label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rcm input{width:20px;height:20px;accent-color:var(--ac);margin:0}.rcm small{color:var(--mute);font-size:12px;display:block}
+.rcm b{font-variant-numeric:tabular-nums}
+.cons{background:var(--soft);border-radius:12px;padding:12px;color:var(--ink)!important;font-weight:700;margin:4px 0 6px}
+#rcMsg{font-size:14px;margin:8px 0 0}#rcMsg.err{color:#b3261e}
+.vis{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.vis h3{font-size:17px;margin:0 0 6px;font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif}
+.vis .k{font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 2px}
+.vis ul{margin:0;padding:0;list-style:none;font-size:14px}.vis li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.vis li span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.vis .memo{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap;margin:0}
+.vis .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vis .acts button,.ghost{min-height:44px;border-radius:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--ac);background:var(--bg);color:var(--ac)}
+.vis .acts .del,.ghost.del{border-color:var(--line);color:var(--mute)}
+.ghost{width:100%;margin-top:14px}
+</style>
+<section id="p5" hidden>
+<div class="bk">
+<button class="btn" id="bkOut">バックアップを書き出す</button>
+<label class="btn bk2">バックアップを読み込む<input type="file" accept=".json,application/json" id="bkIn"></label>
+<p class="bkl" id="bkLast">まだバックアップしていません</p>
+</div>
+<p class="warn" id="bkWarn" hidden>最後のバックアップから7日以上たっています。バックアップしましょう</p>
+<div class="note"><p style="margin:0"><b>記録はこの端末だけに保存されます。Safariのデータを消すと記録も消えるので、定期的にバックアップしてください。</b></p><p>写真は保存しません。分析した数値と施術者の所見だけを、この端末のブラウザに保存します。サーバーには送りません。</p></div>
+<h2>今回の記録をつくる</h2>
+<label class="fl">お客様<select id="rcSel"></select></label>
+<div id="rcNewW" class="fl"><input type="text" id="rcNew" maxlength="30" placeholder="ニックネームまたは会員番号" aria-label="新しいお客様のニックネームまたは会員番号" autocomplete="off"><span class="tip" style="margin:0;font-weight:400">本名は入れないでください。ニックネームか会員番号で登録します。</span></div>
+<label class="fl">来店日<input type="date" id="rcDate"></label>
+<p class="fl" style="margin-bottom:0">測定結果（いま各タブで分析した数値）</p>
+<div class="rcm" id="rcMet"></div>
+<label class="fl">施術者の所見（施術メモ）<textarea id="rcMemo" rows="4" maxlength="1000" placeholder="施術の内容や気づいたこと。測定結果とは分けて記録します"></textarea></label>
+<label class="chk cons"><input type="checkbox" id="rcOk">お客様に記録の同意をもらいました</label>
+<button class="btn" id="rcSave" disabled>記録を保存する</button>
+<p id="rcMsg" aria-live="polite"></p>
+<h2>お客様の記録</h2>
+<label class="fl">お客様を選ぶ<select id="rvSel"></select></label>
+<div id="rv"></div>
+</section>
 </main>
 
 <style>
@@ -260,7 +310,7 @@ h2{font-size:22px;margin:22px 0 6px}
 #mod div{background:var(--bg);border-radius:16px;padding:14px;max-width:560px;width:100%}
 #mod img{width:100%;border-radius:10px;display:block}
 #mod p{font-size:14px;margin:8px 0}
-#mod .mopt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px}
+#mod .mopt[hidden]{display:none}#mod .mopt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px}
 #mod .mopt label{display:flex;align-items:center;gap:6px;font-size:15px}#mod .mopt input{width:20px;height:20px;accent-color:var(--ac);margin:0}
 #mod .mopt .seg{display:flex;gap:10px}#mod .mopt .seg[hidden]{display:none}
 </style>
@@ -589,7 +639,7 @@ function render2(){
 function today(){const d=new Date();return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`}
 let lastArgs=null;
 function report(src,title,lines,foot){
- lastArgs=[src,title,lines,foot];foot=foot||['AIが写真から顔の点を読み取って算出した目安の数値です'];
+ lastArgs=[src,title,lines,foot];$('#mod .mopt').hidden=false;foot=foot||['AIが写真から顔の点を読み取って算出した目安の数値です'];
  const mg=document.createElement('canvas').getContext('2d');mg.font='34px "Zen Kaku Gothic New",sans-serif';
  const wl=[];lines.forEach(t=>{let cur='';for(const ch of t){if(cur&&!'）)。、・°%'.includes(ch)&&mg.measureText(cur+ch).width>1080-96){wl.push(cur);cur='　'+ch}else cur+=ch}wl.push(cur)});lines=wl;
  const W=1080,s=W/src.width,h=Math.round(src.height*s),c=document.createElement('canvas');
@@ -766,8 +816,8 @@ $('#rep3').addEventListener('click',()=>report(rep3.cv,'AIボディ分析',rep3.
 $('#rep4').addEventListener('click',()=>report($('#co2'),'AIボディ分析 Before / After',rep4));
 $('#flip').addEventListener('change',()=>{render3();render4()});
 
-const tab=i=>{[1,2,3,4].forEach(n=>{$('#t'+n).classList.toggle('on',i==n);$('#p'+n).hidden=i!=n})};
-$('#t3').addEventListener('click',()=>tab(3));$('#t4').addEventListener('click',()=>tab(4));
+const tab=i=>{[1,2,3,4,5].forEach(n=>{$('#t'+n).classList.toggle('on',i==n);$('#p'+n).hidden=i!=n});$('main > .opts').hidden=i==5;$('main > .tip').hidden=i==5;if(i==5)renderRecTab()};
+$('#t3').addEventListener('click',()=>tab(3));$('#t4').addEventListener('click',()=>tab(4));$('#t5').addEventListener('click',()=>tab(5));$('#bkGo').addEventListener('click',()=>{tab(5);scrollTo({top:0,behavior:'smooth'})});
 $('#t1').addEventListener('click',()=>tab(1));$('#t2').addEventListener('click',()=>tab(2));
 $('#rep1').addEventListener('click',()=>report(rep1Lines.repCanvas,'AIフェイス分析',rep1Lines));
 $('#rep2').addEventListener('click',()=>{const a=$('#cs'),b=$('#co');report(sideBy(a,b),'AIフェイス分析 Before / After',rep2Lines)});
@@ -1023,6 +1073,172 @@ MKINDS.forEach(([k,id])=>$('#'+id+' input').addEventListener('change',e=>pickBod
 $('#rep7').addEventListener('click',()=>{if(rep7)report(rep7.cv,rep7.title,rep7.lines,MFOOT)});
 $('#rep8').addEventListener('click',()=>{if(rep8)report(rep8.cv,'AI動きのチェック Before / After',rep8.lines,MFOOT)});
 $('#flip').addEventListener('change',renderMove);
+// ===== 来店記録（数値だけをこの端末のlocalStorageに保存。写真は保存しない・サーバーには送らない） =====
+const RK='aiBunseki.records.v1',BKK='aiBunseki.lastBackup',BK_DAYS=7;
+// 保存する項目：[キー, グループ, 名前, 単位, 小数の桁]
+const RECM=[['faceScore','顔','左右対称スコア（真顔）','',0],['smileScore','顔','左右対称スコア（笑顔）','',0],['jawW','顔','フェイスラインの幅','',2],['lowArea','顔','下顔面の面積','',2],['mouthAng','顔','口角の角度（平均）','°',1],['mouthDiff','顔','口角の高さの左右差','',1],
+ ['bodyScore','からだ','左右バランススコア','',0],['shA','からだ','肩の傾き','°',1],['hpA','からだ','腰の傾き','°',1],['waist','からだ','ウエスト幅（肩幅＝100）','',0],['hip','からだ','ヒップ幅（肩幅＝100）','',0],['headFwd','からだ','頭の位置（耳が肩より前）','°',1],
+ ['smileAmt','表情の動き','口角の上がり量（左右平均）','%',1],['smileDiff','表情の動き','口角の上がり量の左右差','%',1],['smileDt','表情の動き','笑顔になる速さ','秒',2],
+ ['armsR','動きの角度','腕の上がる角度（右）','°',1],['armsL','動きの角度','腕の上がる角度（左）','°',1],['bendR','動きの角度','横に倒す角度（右）','°',1],['bendL','動きの角度','横に倒す角度（左）','°',1],['flex','動きの角度','前に倒す角度','°',1]];
+const RMAP=Object.fromEntries(RECM.map(m=>[m[0],m]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let REC={v:1,customers:[]},REC_BROKEN=false;
+try{const raw=localStorage.getItem(RK);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.customers))REC=d;else REC_BROKEN=true}}catch(e){REC_BROKEN=!!(()=>{try{return localStorage.getItem(RK)}catch(_){return null}})()}
+function saveRec(){if(REC_BROKEN)throw new Error('保存されている記録を読み取れなかったため、上書きしないよう保存を止めています');localStorage.setItem(RK,JSON.stringify(REC))}
+const lastBk=()=>{try{return localStorage.getItem(BKK)}catch(e){return null}};
+const hasVisits=()=>REC.customers.some(c=>c.visits.length);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const jdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${+m[1]}年${+m[2]}月${+m[3]}日`:'日付なし'};
+const sdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${+m[2]}/${+m[3]}`:'?'};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmtM=(k,v)=>{const m=RMAP[k];return v.toFixed(m[4])+m[3]};
+const fmtD=(k,d)=>{const m=RMAP[k],a=Math.abs(d);return (a<0.5*10**-m[4]?'±':d>0?'+':'−')+a.toFixed(m[4])+m[3]};
+function renderBkState(){
+ const lb=lastBk(),old=hasVisits()&&(!lb||Date.now()-Date.parse(lb)>=BK_DAYS*864e5);
+ $('#bkLast').textContent=lb?`最後のバックアップ：${jdate(ymd(new Date(lb)))}`:'まだバックアップしていません';
+ $('#bkWarn').hidden=!old;$('#bkWarnG').hidden=!old;
+ if(old&&!lb){$('#bkWarn').textContent='まだバックアップしていません。バックアップしましょう';$('#bkWarnG').firstChild.textContent='来店記録がまだバックアップされていません。バックアップしましょう　'}
+ else{$('#bkWarn').textContent=`最後のバックアップから${BK_DAYS}日以上たっています。バックアップしましょう`;$('#bkWarnG').firstChild.textContent=`来店記録の最後のバックアップから${BK_DAYS}日以上たっています。バックアップしましょう　`}
+}
+// いま各タブで分析している数値を集める（左右は本人の左右で保存）
+function currentMetrics(){
+ const o={},fl=$('#flip').checked;
+ try{if(N){const M=measure(N);o.faceScore=M.score;o.jawW=M.jawW;o.lowArea=M.area;o.mouthAng=(M.angA+M.angB)/2;o.mouthDiff=Math.abs(M.mouth)}}catch(e){}
+ try{if(SM)o.smileScore=measure(SM).score}catch(e){}
+ try{if(BF){const M=bodyFront(BF);o.bodyScore=M.score;o.shA=M.shA;o.hpA=M.hpA;if(M.wR)o.waist=M.wR;if(M.hR)o.hip=M.hR}}catch(e){}
+ try{if(BS)o.headFwd=bodySide(BS).head}catch(e){}
+ try{if(MV){o.smileAmt=MV.amount;o.smileDiff=Math.abs(MV.diff);if(MV.dt!=null)o.smileDt=MV.dt}}catch(e){}
+ try{const v=moveVals(MOVE[mvSet]).o;if(v.armsR!=null){o.armsR=fl?v.armsL:v.armsR;o.armsL=fl?v.armsR:v.armsL}['bendR','bendL','flex'].forEach(k=>{if(v[k]!=null)o[k]=v[k]})}catch(e){}
+ Object.keys(o).forEach(k=>{if(!isFinite(o[k]))delete o[k]});return o;
+}
+function fillSelects(){
+ const list=[...REC.customers].sort((a,b)=>a.name.localeCompare(b.name,'ja')),cur=$('#rcSel').value,curV=$('#rvSel').value;
+ $('#rcSel').innerHTML=list.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="__new">＋ 新しいお客様を登録</option>';
+ $('#rcSel').value=list.some(c=>c.id===cur)?cur:(list.length&&cur!=='__new'?list[0].id:'__new');
+ $('#rcNewW').hidden=$('#rcSel').value!=='__new';
+ $('#rvSel').innerHTML=list.length?list.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}（${c.visits.length}回）</option>`).join(''):'<option value="">まだ記録がありません</option>';
+ if(list.some(c=>c.id===curV))$('#rvSel').value=curV;
+}
+let curMet={};
+function renderRecForm(){
+ curMet=currentMetrics();const ks=RECM.filter(m=>curMet[m[0]]!=null);
+ $('#rcMet').innerHTML=ks.length?ks.map(([k,g,l])=>`<label><input type="checkbox" data-k="${k}" checked><span>${l}<small>${g}</small></span><b>${fmtM(k,curMet[k])}</b></label>`).join(''):'<p class="tip" style="margin:10px 0">まだ分析した数値がありません。各タブで分析してから、ここで保存してください（所見だけを保存することもできます）。</p>';
+ if(!$('#rcDate').value)$('#rcDate').value=ymd(new Date());
+ updSave();
+}
+function updSave(){$('#rcSave').disabled=!$('#rcOk').checked}
+function renderRecTab(){
+ if(REC_BROKEN){$('#rcMsg').textContent='保存されている記録を読み取れませんでした。記録を守るため、新しい保存を止めています。バックアップファイルがあれば読み込んでください。';$('#rcMsg').className='err'}
+ fillSelects();renderRecForm();renderBkState();renderVisits();
+}
+$('#rcSel').addEventListener('change',()=>{$('#rcNewW').hidden=$('#rcSel').value!=='__new'});
+$('#rcOk').addEventListener('change',updSave);
+$('#rcSave').addEventListener('click',()=>{
+ const msg=$('#rcMsg'),bad=t=>{msg.textContent=t;msg.className='err'};
+ if(!$('#rcOk').checked)return bad('お客様に記録の同意をもらってから、チェックを入れてください');
+ const date=$('#rcDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return bad('来店日を入れてください');
+ const metrics={};$('#rcMet').querySelectorAll('input[data-k]:checked').forEach(i=>{const k=i.dataset.k;if(curMet[k]!=null)metrics[k]=+curMet[k].toFixed(4)});
+ const memo=$('#rcMemo').value.trim().slice(0,1000);
+ if(!Object.keys(metrics).length&&!memo)return bad('保存する測定結果か、施術者の所見を入れてください');
+ let c,isNew=false;
+ if($('#rcSel').value==='__new'){
+  const name=$('#rcNew').value.trim().replace(/\s+/g,' ').slice(0,30);if(!name)return bad('ニックネームか会員番号を入れてください');
+  if(REC.customers.some(x=>x.name===name))return bad('同じ名前のお客様がすでにいます。リストから選ぶか、別の名前にしてください');
+  c={id:newId(),name,created:new Date().toISOString(),visits:[]};REC.customers.push(c);isNew=true;
+ }else c=REC.customers.find(x=>x.id===$('#rcSel').value);
+ if(!c)return bad('お客様を選んでください');
+ const nv={id:newId(),date,metrics,memo,consent:true,savedAt:new Date().toISOString()};c.visits.push(nv);c.visits.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.savedAt<b.savedAt?-1:1));
+ try{saveRec()}catch(e){c.visits=c.visits.filter(x=>x!==nv);if(isNew)REC.customers=REC.customers.filter(x=>x!==c);return bad('この端末に保存できませんでした（'+(e.message||e)+'）。プライベートブラウズでは保存できないことがあります')}
+ msg.className='';msg.textContent=`${c.name} 様の記録を保存しました（${jdate(date)}）`;
+ $('#rcOk').checked=false;$('#rcMemo').value='';$('#rcNew').value='';updSave();
+ fillSelects();$('#rcSel').value=c.id;$('#rcNewW').hidden=true;$('#rvSel').value=c.id;renderVisits();renderBkState();
+});
+// 推移のグラフ（白い面・1本の線。最初と最後の点だけ数値を書く）
+function recChart(cv,pts,k){
+ const m=RMAP[k],W=800,H=420,pl=74,pr=40,pt=70,pb=56,F='"Zen Kaku Gothic New",sans-serif';cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#24161b';g.font=`700 26px ${F}`;g.textAlign='left';g.fillText(m[2]+(m[3]?`（${m[3]}）`:''),20,38);
+ const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-9){lo-=1;hi+=1}const st2=niceStep(hi-lo);lo=Math.floor(lo/st2)*st2;hi=Math.ceil(hi/st2)*st2;if(hi===lo)hi=lo+st2;
+ const n=pts.length,X=i=>n<2?(pl+W-pr)/2:pl+i/(n-1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+ g.font=`22px ${F}`;g.textAlign='right';g.textBaseline='middle';
+ for(let v=lo;v<=hi+1e-9;v+=st2){g.strokeStyle='#ececec';g.lineWidth=2;g.beginPath();g.moveTo(pl,Y(v));g.lineTo(W-pr,Y(v));g.stroke();g.fillStyle='#6e6e6e';g.fillText(`${+v.toFixed(3)}`,pl-12,Y(v))}
+ g.textAlign='center';g.textBaseline='top';const every=Math.ceil(n/8);pts.forEach((p,i)=>{if(i%every===0||i===n-1)g.fillText(sdate(p.date),X(i),H-pb+12)});
+ g.strokeStyle='#257de0';g.lineWidth=5;g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(i),Y(p.v)):g.moveTo(X(i),Y(p.v)));g.stroke();
+ pts.forEach((p,i)=>{g.fillStyle='#fff';g.beginPath();g.arc(X(i),Y(p.v),10,0,7);g.fill();g.fillStyle='#257de0';g.beginPath();g.arc(X(i),Y(p.v),7,0,7);g.fill()});
+ g.fillStyle='#24161b';g.font=`700 22px ${F}`;g.textBaseline='bottom';
+ [0,n-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{g.textAlign=n<2?'center':i===0?'left':'right';g.fillText(fmtM(k,pts[i].v),X(i)+(n<2?0:i===0?-6:6),Y(pts[i].v)-14)});
+}
+function diffsAt(c,vi,k){const v=c.visits[vi].metrics[k];if(v==null)return {};const prevs=c.visits.slice(0,vi).filter(x=>x.metrics[k]!=null);return {v,first:prevs.length?v-prevs[0].metrics[k]:null,prev:prevs.length?v-prevs[prevs.length-1].metrics[k]:null}}
+function renderVisits(){
+ const box=$('#rv'),c=REC.customers.find(x=>x.id===$('#rvSel').value);
+ if(!c){box.innerHTML='<p class="tip">保存した記録がここに表示されます。</p>';return}
+ const keys=RECM.map(m=>m[0]).filter(k=>c.visits.some(v=>v.metrics[k]!=null));
+ let h=`<p class="sub">来店 ${c.visits.length}回${c.visits.length?`・初回 ${jdate(c.visits[0].date)}・最新 ${jdate(c.visits[c.visits.length-1].date)}`:''}</p>`;
+ if(keys.length){
+  h+=`<label class="fl">グラフにする項目<select id="rvM">${keys.map(k=>`<option value="${k}">${RMAP[k][2]}</option>`).join('')}</select></label><figure><canvas id="rvCh"></canvas><figcaption>来店ごとの数値の推移です（横軸は来店日）</figcaption></figure><div class="ch" id="rvT"></div>`;
+ }
+ h+='<h2>来店ごとの記録</h2>';
+ [...c.visits].map((v,i)=>[v,i]).reverse().forEach(([v,i])=>{
+  const ks=RECM.filter(m=>v.metrics[m[0]]!=null);
+  h+=`<div class="vis"><h3>${jdate(v.date)}（${i+1}回目）</h3><p class="k">測定結果</p>`+(ks.length?`<ul>${ks.map(([k,,l])=>{const d=diffsAt(c,i,k);return `<li><span>${l}</span><span><b>${fmtM(k,d.v)}</b>${d.first!=null?`<br><small>初回比 ${fmtD(k,d.first)}・前回比 ${fmtD(k,d.prev)}</small>`:''}</span></li>`}).join('')}</ul>`:'<p class="tip" style="margin:0">測定結果なし</p>')+
+   `<p class="k">施術者の所見</p><p class="memo">${v.memo?esc(v.memo):'（記入なし）'}</p><div class="acts"><button type="button" data-rep="${esc(v.id)}">レポート画像</button><button type="button" class="del" data-del="${esc(v.id)}">この記録を削除</button></div></div>`;
+ });
+ h+=`<button type="button" class="ghost del" id="rvDelC">${esc(c.name)} 様の記録をすべて削除</button>`;
+ box.innerHTML=h;
+ if(keys.length){const draw=()=>{const k=$('#rvM').value,idx=c.visits.map((v,i)=>i).filter(i=>c.visits[i].metrics[k]!=null);
+  recChart($('#rvCh'),idx.map(i=>({date:c.visits[i].date,v:c.visits[i].metrics[k]})),k);
+  $('#rvT').innerHTML='<div class="h">来店日</div><div class="h">数値</div><div class="h">初回比</div><div class="h">前回比</div>'+idx.map(i=>{const d=diffsAt(c,i,k);return `<div>${jdate(c.visits[i].date)}</div><div>${fmtM(k,d.v)}</div><div>${d.first==null?'--':fmtD(k,d.first)}</div><div>${d.prev==null?'--':fmtD(k,d.prev)}</div>`}).join('')};
+  $('#rvM').addEventListener('change',draw);draw()}
+ box.querySelectorAll('[data-rep]').forEach(b=>b.addEventListener('click',()=>visitReport(c,c.visits.findIndex(v=>v.id===b.dataset.rep))));
+ box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{const i=c.visits.findIndex(v=>v.id===b.dataset.del);if(i<0||!confirm(`${c.name} 様の ${jdate(c.visits[i].date)} の記録を削除します。元に戻せません。よろしいですか？`))return;const bk=c.visits.splice(i,1);try{saveRec()}catch(e){c.visits.splice(i,0,...bk);alert('削除できませんでした');return}fillSelects();renderVisits();renderBkState()}));
+ $('#rvDelC').addEventListener('click',()=>{if(!confirm(`${c.name} 様の記録（${c.visits.length}回分）をすべて削除します。元に戻せません。よろしいですか？`))return;const bk=REC.customers;REC.customers=REC.customers.filter(x=>x!==c);try{saveRec()}catch(e){REC.customers=bk;alert('削除できませんでした');return}fillSelects();renderVisits();renderRecForm();renderBkState()});
+}
+$('#rvSel').addEventListener('change',renderVisits);
+// レポート画像：「測定結果」と「施術者の所見」を分けたレイアウト
+function wrapText(g,t,maxW){const out=[];String(t).split('\n').forEach(par=>{let cur='';for(const ch of par){if(cur&&!'）)。、・°%'.includes(ch)&&g.measureText(cur+ch).width>maxW){out.push(cur);cur=ch}else cur+=ch}out.push(cur)});return out}
+function visitReport(c,vi){
+ const v=c.visits[vi],W=1080,F='"Zen Kaku Gothic New",sans-serif',mg=document.createElement('canvas').getContext('2d'),ks=RECM.filter(m=>v.metrics[m[0]]!=null);
+ mg.font=`32px ${F}`;const memoL=wrapText(mg,v.memo||'（記入なし）',W-150);
+ const rowsH=ks.length?ks.length*86:60,c2=document.createElement('canvas');c2.width=W;c2.height=150+40+60+rowsH+50+60+memoL.length*48+70+120;const g=c2.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,c2.height);g.fillStyle='#7d1f43';g.fillRect(0,0,W,150);
+ g.fillStyle='#fff';g.font='700 50px "Zen Maru Gothic",sans-serif';g.fillText('AI分析 来店記録',48,78);g.font=`28px ${F}`;g.fillText(`${c.name} 様　${jdate(v.date)}（${vi+1}回目）`,48,122);
+ let y=190;const sec=(t)=>{g.fillStyle='#b02a5b';g.fillRect(48,y,8,40);g.fillStyle='#24161b';g.font='700 34px "Zen Maru Gothic",sans-serif';g.fillText(t,70,y+32);y+=60};
+ sec('測定結果');
+ if(!ks.length){g.fillStyle='#6e5a62';g.font=`30px ${F}`;g.fillText('測定結果なし',48,y+34);y+=60}
+ ks.forEach(([k,,l])=>{const d=diffsAt(c,vi,k);g.fillStyle='#24161b';g.font=`32px ${F}`;g.textAlign='left';g.fillText(l,48,y+34);g.textAlign='right';g.font=`700 34px ${F}`;g.fillText(fmtM(k,d.v),W-48,y+34);
+  g.font=`24px ${F}`;g.fillStyle='#6e5a62';g.fillText(d.first!=null?`初回比 ${fmtD(k,d.first)}・前回比 ${fmtD(k,d.prev)}`:'初回の記録',W-48,y+68);g.textAlign='left';g.strokeStyle='#ead6de';g.lineWidth=2;g.beginPath();g.moveTo(48,y+80);g.lineTo(W-48,y+80);g.stroke();y+=86});
+ y+=50;sec('施術者の所見');
+ g.fillStyle='#f8eaf0';const bh=memoL.length*48+40;g.beginPath();if(g.roundRect)g.roundRect(48,y,W-96,bh,18);else g.rect(48,y,W-96,bh);g.fill();
+ g.fillStyle='#24161b';g.font=`32px ${F}`;memoL.forEach((t,i)=>g.fillText(t,75,y+52+i*48));y+=bh+50;
+ g.fillStyle='#8a7079';g.font=`24px ${F}`;g.fillText('測定結果：AIが写真から読み取った目安の数値です。医療的な評価ではありません',48,y+10);g.fillText('施術者の所見：施術者によるコメントで、AIの測定結果ではありません',48,y+46);
+ lastArgs=null;$('#mod .mopt').hidden=true;lastRep=null;c2.toBlob(b=>{lastRep=b},'image/jpeg',0.92);$('#msv').textContent='画像を長押ししても保存できます';$('#mimg').src=c2.toDataURL('image/jpeg',0.9);$('#mod').hidden=false;
+}
+// バックアップ（ファイルに書き出し）と読み込み
+$('#bkOut').addEventListener('click',async()=>{
+ const msg=$('#bkLast');
+ if(!REC.customers.length){msg.textContent='まだ記録がありません';return}
+ const d=new Date(),p=n=>String(n).padStart(2,'0'),fn=`raiten-kiroku-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
+ const blob=new Blob([JSON.stringify({app:'ai-bunseki',type:'records',v:1,exported:d.toISOString(),customers:REC.customers},null,1)],{type:'application/json'}),file=new File([blob],fn,{type:'application/json'});
+ const done=()=>{try{localStorage.setItem(BKK,new Date().toISOString())}catch(e){}renderBkState()};
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});done();msg.textContent+='（共有メニューから「"ファイル"に保存」を選ぶと安全です）';return}}
+ catch(e){if(e&&e.name==='AbortError'){msg.textContent='バックアップをキャンセルしました';return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);done();
+});
+$('#bkIn').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;const msg=$('#bkLast');
+ let d;try{d=JSON.parse(await f.text())}catch(_){msg.textContent='ファイルを読み取れませんでした（バックアップのファイルを選んでください）';return}
+ if(!d||d.app!=='ai-bunseki'||!Array.isArray(d.customers)){msg.textContent='このアプリのバックアップファイルではないようです';return}
+ if(!confirm('バックアップの記録を、今の記録に追加します（同じ記録は重ねません）。よろしいですか？'))return;
+ const old=JSON.stringify(REC.customers);let addC=0,addV=0;
+ d.customers.forEach(c=>{if(!c||typeof c.id!=='string'||!Array.isArray(c.visits))return;let t=REC.customers.find(x=>x.id===c.id);
+  if(!t){t={id:c.id,name:String(c.name||'（名前なし）').slice(0,30),created:String(c.created||''),visits:[]};REC.customers.push(t);addC++}
+  c.visits.forEach(v=>{if(!v||typeof v.id!=='string'||t.visits.some(x=>x.id===v.id))return;const m={};Object.keys(v.metrics||{}).forEach(k=>{if(RMAP[k]&&isFinite(v.metrics[k]))m[k]=+v.metrics[k]});
+   t.visits.push({id:v.id,date:/^\d{4}-\d{2}-\d{2}$/.test(v.date)?v.date:'',metrics:m,memo:String(v.memo||'').slice(0,1000),consent:!!v.consent,savedAt:String(v.savedAt||'')});addV++});
+  t.visits.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)});
+ const wasBroken=REC_BROKEN;REC_BROKEN=false;
+ try{saveRec()}catch(err){REC.customers=JSON.parse(old);REC_BROKEN=wasBroken;msg.textContent='読み込んだ記録を保存できませんでした';return}
+ renderRecTab();msg.textContent=`読み込みました（お客様 ${addC}人・記録 ${addV}件を追加）`;$('#rcMsg').textContent='';
+});
+renderBkState();
 // ===== カメラで撮る =====
 const MODEL_FACE='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const MODEL_POSE_LIVE='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
