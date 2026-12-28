@@ -37,6 +37,8 @@ header p{margin:10px 0 0;opacity:.9;font-size:15px}
 main{padding:18px 16px 60px}
 #status{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
 #status.err{background:#fde2e2;color:#8a1010}
+.phn{font-size:12px;color:var(--mute);margin:-6px 0 12px}
+.phb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:6px 8px 6px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--gold);font-size:14px;font-weight:700}.phb[hidden]{display:none}.phb .lnk{flex:none;color:var(--ink)}
 .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:14px}
 .tabs button{grid-column:span 2;min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--ac);color:#fff}
@@ -55,6 +57,8 @@ main{padding:18px 16px 60px}
 </style>
 <main>
 <p id="gNote" hidden><button type="button" class="lnk2" id="gNoteGo">はじめての方は使い方ガイドをご覧ください</button><button type="button" id="gNoteX" aria-label="閉じる">×</button></p>
+<div class="phb" id="phBar" hidden><span id="phTxt"></span><button type="button" class="lnk" id="phDel">写真を消す</button></div>
+<p class="phn">写真はこの端末にだけ一時保存され、レポート作成または24時間で自動削除されます</p>
 <p id="status">AIを読み込んでいます…（初回は数十秒かかることがあります）</p>
 <p class="warn" id="bkWarnG" hidden>来店記録の最後のバックアップから7日以上たっています。バックアップしましょう　<button type="button" class="lnk" id="bkGo">来店記録を開く</button></p>
 <div class="tabs"><button id="t1" class="on">顔の分析</button><button id="t2">顔の前後比較</button><button id="t3">からだ</button><button id="t4">表情の動き</button><button id="t5">来店記録</button></div>
@@ -306,7 +310,7 @@ h2{font-size:22px;margin:22px 0 6px}
 <p class="bkl" id="bkLast">まだバックアップしていません</p>
 </div>
 <p class="warn" id="bkWarn" hidden>最後のバックアップから7日以上たっています。バックアップしましょう</p>
-<div class="note"><p style="margin:0"><b>記録はこの端末だけに保存されます。Safariのデータを消すと記録も消えるので、定期的にバックアップしてください。</b></p><p>写真は保存しません。分析した数値と施術者の所見だけを、この端末のブラウザに保存します。サーバーには送りません。</p></div>
+<div class="note"><p style="margin:0"><b>記録はこの端末だけに保存されます。Safariのデータを消すと記録も消えるので、定期的にバックアップしてください。</b></p><p>来店記録には写真は保存しません。分析した数値と施術者の所見だけを、この端末のブラウザに保存します。サーバーには送りません。</p></div>
 <h2>今回の記録をつくる</h2>
 <label class="fl">お客様<select id="rcSel"></select></label>
 <div id="rcNewW" class="fl"><input type="text" id="rcNew" maxlength="30" placeholder="ニックネームまたは会員番号" aria-label="新しいお客様のニックネームまたは会員番号" autocomplete="off"><span class="tip" style="margin:0;font-weight:400">本名は入れないでください。ニックネームか会員番号で登録します。</span></div>
@@ -329,12 +333,12 @@ h2{font-size:22px;margin:22px 0 6px}
 <h3>このアプリでできること</h3>
 <ul><li><b>顔の左右差</b>：目・眉・口角・輪郭の左右のずれを数字で見ます</li><li><b>表情の動き</b>：笑ったときの口角の上がり方と速さを左右で比べます</li><li><b>からだの姿勢</b>：肩・腰の高さや傾きを見ます</li><li><b>動きの角度</b>：腕上げ・横倒し・前屈の角度を見ます</li><li><b>来店記録</b>：お客様ごとに数値を残して、前回・初回と比べます</li></ul>
 <h3>写真・動画について</h3>
-<p>写真や動画はこの端末の中だけで処理され、どこにも送られません。</p>
+<p>写真や動画はこの端末の中だけで処理され、どこにも送られません。撮った写真・選んだ写真は、前後比較のレポートを作るか24時間たつまで、この端末の中に一時保存されます（動画は保存しません）。</p>
 <h3>数値について</h3>
 <p>数値はAIによる推定です。医療的な評価ではありません。</p>
 </details>
 <details><summary>② 撮り方ガイド（写真）</summary>
-<div class="gpt">写真はページを閉じると消えます。<b>Before・Afterとも、iPhoneのカメラで撮って残しておき</b>、分析するときに読み込んでください。</div>
+<div class="gpt">アプリで撮った写真・選んだ写真は、<b>この端末にだけ一時保存されます</b>。ページを閉じても、ほかのメニューを開いても消えません。Before・Afterがそろった前後比較のレポートを作るか、撮影から24時間たつと自動で消えます（画面上の「写真を消す」でも消せます）。</div>
 <h3>iPhoneカメラの設定</h3>
 <ul><li>グリッド線をオン：設定 → カメラ → グリッド</li><li>ズームは<b>1x</b>で撮る（0.5xは使わない。ゆがみが出ます）</li></ul>
 <h3>顔</h3>
@@ -361,7 +365,7 @@ h2{font-size:22px;margin:22px 0 6px}
 <p>Before・Afterは<b>同じ場所・同じ距離・同じ明るさ</b>で撮ります。</p>
 </details>
 <details><summary>④ 使い方ガイド（施術の流れ）</summary>
-<ol><li><b>施術前</b>：Beforeを撮る（写真はiPhoneのカメラ、動画はアプリの「録画」ボタン）</li>
+<ol><li><b>施術前</b>：Beforeを撮る（写真はアプリの「カメラで撮る」かiPhoneのカメラ、動画はアプリの「録画」ボタン）。撮った写真は前後比較のレポートを作るか24時間たつまで残ります</li>
 <li><b>施術後</b>：Afterを撮る → 各タブの「ビフォーアフター」でBeforeとAfterを比べる</li>
 <li><b>レポート</b>：レポート画像を作る →「画像を保存する」→ LINEで送る</li>
 <li><b>来店記録</b>：お客様の同意をもらってから保存する。<b>7日に1回はバックアップ</b>をとる</li></ol>
@@ -801,13 +805,13 @@ function drawReport(src,title,lines,foot){
 function thumb(l,file){const u=file instanceof HTMLCanvasElement?file.toDataURL('image/jpeg',0.7):URL.createObjectURL(file);l.style.backgroundImage=`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(${u})`;l.classList.add('has')}
 async function pick(inp,lab,fn){
  const f=inp.files[0];if(!f)return;thumb(lab,f);st.className='';st.textContent='AIが顔を読み取っています…';
- try{fn(await detect(f));st.textContent='読み取りました';}catch(e){st.textContent=e.message;st.className='err'}
+ try{fn(await detect(f));st.textContent='読み取りました';savePhotos(lab.id,[f])}catch(e){st.textContent=e.message;st.className='err'}
 }
 $('#f1').addEventListener('change',e=>pick(e.target,$('#l1'),d=>{N=d;render1()}));
 $('#f2').addEventListener('change',e=>pick(e.target,$('#l2'),d=>{SM=d;render1()}));
 async function pickMany(inp,lab,fn){
  const fs=[...inp.files].slice(0,3);if(!fs.length)return;thumb(lab,fs[0]);lab.querySelector('small').textContent=fs.length+'枚選択';st.className='';
- const out=[];try{for(let i=0;i<fs.length;i++){st.textContent=`AIが顔を読み取っています…（${i+1}/${fs.length}）`;out.push(await detect(fs[i]))}fn(out);st.textContent=`${fs.length}枚読み取りました`}catch(e){st.textContent=e.message;st.className='err'}
+ const out=[];try{for(let i=0;i<fs.length;i++){st.textContent=`AIが顔を読み取っています…（${i+1}/${fs.length}）`;out.push(await detect(fs[i]))}fn(out);st.textContent=`${fs.length}枚読み取りました`;savePhotos(lab.id,fs)}catch(e){st.textContent=e.message;st.className='err'}
 }
 $('#f3').addEventListener('change',e=>pickMany(e.target,$('#l3'),d=>{B=d;render2()}));
 $('#f4').addEventListener('change',e=>pickMany(e.target,$('#l4'),d=>{A=d;render2()}));
@@ -948,7 +952,7 @@ function render4(){
 let rep4=[];
 async function pickBody(inp,lab,max,fn){
  const fs=[...inp.files].slice(0,max);if(!fs.length)return;thumb(lab,fs[0]);if(max>1)lab.querySelector('small').textContent=fs.length+'枚選択';st.className='';
- const out=[];try{for(let i=0;i<fs.length;i++){st.textContent=`AIがからだを読み取っています…（${i+1}/${fs.length}）`;out.push(await detectBody(fs[i]))}fn(out);st.textContent=`${fs.length}枚読み取りました`}catch(e){st.textContent=e.message||String(e);st.className='err'}
+ const out=[];try{for(let i=0;i<fs.length;i++){st.textContent=`AIがからだを読み取っています…（${i+1}/${fs.length}）`;out.push(await detectBody(fs[i]))}fn(out);st.textContent=`${fs.length}枚読み取りました`;savePhotos(lab.id,fs)}catch(e){st.textContent=e.message||String(e);st.className='err'}
 }
 $('#f5').addEventListener('change',e=>pickBody(e.target,$('#l5'),1,d=>{BF=d[0];render3()}));
 $('#f6').addEventListener('change',e=>pickBody(e.target,$('#l6'),1,d=>{BS=d[0];render3()}));
@@ -1666,9 +1670,57 @@ async function fromCamera(S,cvs){
  for(let i=0;i<cvs.length;i++){st.textContent=`AIが${S.mode==='face'?'顔':'からだ'}を読み取っています…（${i+1}/${cvs.length}）`;try{out.push(S.mode==='face'?await detect(cvs[i]):await detectBody(cvs[i]))}catch(e){lastErr=e}}
  if(!out.length){st.textContent=(lastErr&&lastErr.message)||String(lastErr);st.className='err';return}
  try{S.apply(out)}catch(e){st.textContent=e.message||String(e);st.className='err';return}
+ savePhotos(S.id,cvs);
  st.textContent=`${out.length}枚撮影して、${out.length>1?out.length+'枚の平均で':''}分析しました`+flipMsg;
  const sec=lab.closest('section, .ba'),res=sec&&sec.querySelector('.res:not([hidden])');if(res)res.scrollIntoView({behavior:'smooth',block:'start'});
 }
+// ===== 撮った写真・選んだ写真をこの端末（IndexedDB）に残す。レポートを作ると消える。サーバーには送らない =====
+let pdbP=null;
+function pdb(){if(!pdbP)pdbP=new Promise((res,rej)=>{try{const q=indexedDB.open('aiBunseki',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});return pdbP}
+function ptx(mode,fn){return pdb().then(db=>new Promise((res,rej)=>{const t=db.transaction('photos',mode),r=fn(t.objectStore('photos'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)}))}
+const MVIDS=MKINDS.map(m=>m[1]),pKey=id=>MVIDS.includes(id)?id+':'+mvSet:id;
+const PH_TTL=24*3600e3; // 写真を残す時間（ミリ秒）
+// 容量節約のため、長辺1280pxに縮小したJPEGで保存（toCanvasが長辺1280pxにそろえる）
+const asBlob=async x=>{const c=await toCanvas(x);return new Promise(r=>c.toBlob(r,'image/jpeg',0.9))};
+async function savePhotos(id,items){
+ const k=pKey(id),sm=($('#'+id+' small')||{}).textContent||'';
+ try{const imgs=(await Promise.all([...items].slice(0,3).map(asBlob))).filter(Boolean);if(!imgs.length)return;await ptx('readwrite',o=>o.put({imgs,sm,at:Date.now()},k))}catch(e){}
+ phBar();
+}
+async function photoKeys(){try{return (await ptx('readonly',o=>o.getAllKeys()))||[]}catch(e){return []}}
+async function dropPhotos(keys){try{await ptx('readwrite',o=>{keys.forEach(k=>o.delete(k))})}catch(e){}phBar()}
+const hmP=t=>{const d=new Date(t),td=new Date().toDateString()===d.toDateString();return `${td?'':`${d.getMonth()+1}/${d.getDate()} `}${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+function phName(k){const [id,set]=String(k).split(':'),S=SLOTS.find(x=>x.id===id);const t=S?S.title:id;return set?`動きのチェック${set==='B'?'Before':'After'}（${t}）`:t}
+async function phEntries(){try{const ks=await photoKeys(),out=[];for(const k of ks){const e=await ptx('readonly',o=>o.get(k));if(e)out.push([k,e])}return out}catch(e){return []}}
+// 24時間たった写真を消す
+async function phExpire(){const es=await phEntries(),old=es.filter(([,e])=>!e.at||Date.now()-e.at>PH_TTL).map(([k])=>k);if(old.length)try{await ptx('readwrite',o=>{old.forEach(k=>o.delete(k))})}catch(e){}return old.length}
+async function phBar(){
+ await phExpire();const es=await phEntries();$('#phBar').hidden=!es.length;
+ $('#phTxt').textContent='保存中の写真：'+es.map(([k,e])=>`${phName(k)} ${e.imgs.length}枚（${hmP(e.at)}撮影）`).join('、');
+}
+setInterval(phBar,60e3);
+$('#phDel').addEventListener('click',async()=>{if(!confirm('この端末に一時保存している写真をすべて消します。（いま画面に出ている分析結果はそのまま見られます）よろしいですか？'))return;try{await ptx('readwrite',o=>o.clear())}catch(e){}phBar()});
+// Before・Afterがそろった前後比較のレポートを作ったら、そのBefore・Afterの写真を消す（Beforeだけの分析レポートでは消さない）
+const RKEYS={rep2:()=>B&&A?['l3','l4']:[],rep4:()=>BBf&&BBf.length&&BA2&&BA2.length?['l7','l8']:[],rep8:()=>rep8?MVIDS.flatMap(i=>[i+':B',i+':A']):[]};
+Object.entries(RKEYS).forEach(([b,f])=>$('#'+b).addEventListener('click',()=>{const k=f();if(k.length)dropPhotos(k)}));
+// ページを開いたとき、保存していた写真を読み込み直して分析する
+async function restorePhotos(){
+ await phExpire();const keys=await photoKeys();phBar();if(!keys.length)return;await ready;if(!fl)return;
+ const cur=mvSet;let n=0;
+ for(const key of keys){
+  let e=null;try{e=await ptx('readonly',o=>o.get(key))}catch(_){}
+  const [id,set]=String(key).split(':'),S=SLOTS.find(x=>x.id===id);if(!e||!e.imgs||!e.imgs.length||!S)continue;
+  if(set&&set!==mvSet)setMvSet(set);
+  const lab=$('#'+id);thumb(lab,e.imgs[0]);if(e.sm)lab.querySelector('small').textContent=e.sm;
+  st.className='';st.textContent=`保存していた写真を読み込んでいます…（${n+1}/${keys.length}）`;
+  const out=[];for(const b of e.imgs){try{out.push(S.mode==='face'?await detect(b):await detectBody(b))}catch(_){}}
+  if(out.length){try{S.apply(out);n++}catch(_){}}
+ }
+ if(mvSet!==cur)setMvSet(cur);
+ st.className='';st.textContent=n?`保存していた写真（${n}か所）を読み込みました。前後比較のレポートを作るか、撮影から24時間で消えます`:'準備できました。写真を選んでください';
+ phBar();
+}
+restorePhotos();
 }
 </script>
 </body></html>
